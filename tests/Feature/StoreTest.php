@@ -127,7 +127,7 @@ class StoreTest extends TestCase
     {
         $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
 
-        $this->actingAs(User::factory()->create(['is_admin' => false]))
+        $this->actingAs(User::create(['name' => 'Cliente', 'email' => 'cliente@example.com', 'password' => 'secreto-123', 'is_admin' => false]))
             ->get(route('admin.dashboard'))->assertForbidden();
     }
 
