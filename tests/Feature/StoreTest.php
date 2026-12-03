@@ -1,0 +1,183 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\OrderStatus;
+use App\Mail\OrderPlaced;
+use App\Models\Coupon;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class StoreTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+        Mail::fake();
+    }
+
+    private function checkoutData(array $overrides = []): array
+    {
+        return array_merge([
+            'business_name' => 'Carnicería El Toro',
+            'requester_name' => 'Juan Pérez',
+            'phone' => '9991234567',
+            'email' => 'juan@example.com',
+            'delivery_method' => 'planta',
+            'requires_invoice' => '0',
+            'payment_method' => 'transferencia',
+        ], $overrides);
+    }
+
+    public function test_home_shows_products_coupons_and_banner(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Yuca Film 30 cm')
+            ->assertSee('BIENVENIDO10')
+            ->assertSee('grado alimenticio');
+    }
+
+    public function test_customer_can_add_to_cart_apply_coupon_and_place_order(): void
+    {
+        $product = Product::where('sku', 'YF-01')->first();
+        $stock = $product->stock;
+
+        $this->post(route('cart.add', $product), ['quantity' => 2])->assertRedirect(route('cart.show'));
+        $this->post(route('cart.coupon'), ['code' => 'bienvenido10'])->assertSessionHasNoErrors();
+
+        $this->get(route('cart.show'))->assertOk()->assertSee('Cupón')->assertSee('BIENVENIDO10');
+
+        $response = $this->post(route('checkout.store'), $this->checkoutData());
+
+        $order = Order::firstOrFail();
+        $response->assertRedirect(route('checkout.thanks', $order->number));
+
+        $expectedSubtotal = 2 * (float) $product->price;
+        $this->assertSame(OrderStatus::Nuevo, $order->status);
+        $this->assertEquals($expectedSubtotal, (float) $order->subtotal);
+        $this->assertEquals(round($expectedSubtotal * 0.10, 2), (float) $order->discount);
+        $this->assertEquals(0.0, (float) $order->shipping);
+        $this->assertEquals(2, $order->items()->sum('quantity'));
+        $this->assertEquals($stock - 2, $product->fresh()->stock);
+        $this->assertEquals(1, Coupon::where('code', 'BIENVENIDO10')->value('used_count'));
+
+        Mail::assertSent(OrderPlaced::class, fn ($mail) => $mail->hasTo('juan@example.com'));
+
+        $this->get(route('checkout.thanks', $order->number))->assertOk()->assertSee('#'.$order->number);
+        $this->get(route('cart.show'))->assertSee('Tu carrito está vacío');
+    }
+
+    public function test_freight_orders_wait_for_a_quote(): void
+    {
+        $product = Product::first();
+        $this->post(route('cart.add', $product));
+
+        $this->post(route('checkout.store'), $this->checkoutData([
+            'delivery_method' => 'fletera_domicilio',
+            'destination_city' => 'Campeche',
+            'destination_zip' => '24000',
+            'address' => 'Calle 10 #20',
+        ]))->assertSessionHasNoErrors();
+
+        $order = Order::firstOrFail();
+        $this->assertSame(OrderStatus::CotizarFlete, $order->status);
+        $this->assertNull($order->shipping);
+    }
+
+    public function test_freight_requires_destination_and_invoice_requires_tax_data(): void
+    {
+        $this->post(route('cart.add', Product::first()));
+
+        $this->post(route('checkout.store'), $this->checkoutData([
+            'delivery_method' => 'fletera_ocurre',
+            'requires_invoice' => '1',
+        ]))->assertSessionHasErrors(['destination_city', 'destination_zip', 'rfc', 'tax_name', 'tax_zip', 'tax_regime', 'cfdi_use', 'invoice_email']);
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_coupon_minimum_boxes_is_enforced(): void
+    {
+        $this->post(route('cart.add', Product::first()), ['quantity' => 2]);
+
+        $this->post(route('cart.coupon'), ['code' => 'MAYOREO15'])->assertSessionHasErrors('code');
+        $this->post(route('cart.coupon'), ['code' => 'NOEXISTE'])->assertSessionHasErrors('code');
+    }
+
+    public function test_thanks_page_is_private_to_the_session(): void
+    {
+        $order = Order::create([
+            'number' => '9999', 'payment_method' => 'oxxo', 'business_name' => 'X', 'requester_name' => 'X',
+            'phone' => '1', 'email' => 'x@x.com', 'delivery_method' => 'planta', 'subtotal' => 1, 'total' => 1,
+        ]);
+
+        $this->get(route('checkout.thanks', $order->number))->assertNotFound();
+    }
+
+    public function test_admin_area_requires_an_admin(): void
+    {
+        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+
+        $this->actingAs(User::factory()->create(['is_admin' => false]))
+            ->get(route('admin.dashboard'))->assertForbidden();
+    }
+
+    public function test_admin_quotes_freight_and_cancels_order_returning_stock(): void
+    {
+        $admin = User::where('is_admin', true)->first();
+        $product = Product::first();
+        $this->post(route('cart.add', $product), ['quantity' => 3]);
+        $this->post(route('checkout.store'), $this->checkoutData([
+            'delivery_method' => 'fletera_ocurre', 'destination_city' => 'Cancún', 'destination_zip' => '77500',
+        ]));
+        $order = Order::firstOrFail();
+        $stockAfterOrder = $product->fresh()->stock;
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('#'.$order->number);
+        $this->actingAs($admin)->get(route('admin.orders.show', $order))->assertOk();
+
+        $this->actingAs($admin)->put(route('admin.orders.update', $order), [
+            'status' => 'cotizar_flete', 'payment_status' => 'pendiente', 'shipping' => '450',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame(OrderStatus::Nuevo, $order->status);
+        $this->assertEquals((float) $order->subtotal + 450, (float) $order->total);
+
+        $this->actingAs($admin)->put(route('admin.orders.update', $order), [
+            'status' => 'cancelado', 'payment_status' => 'pendiente', 'shipping' => '450', 'cancel_reason' => 'Cliente desistió',
+        ])->assertRedirect();
+
+        $this->assertEquals($stockAfterOrder + 3, $product->fresh()->stock);
+    }
+
+    public function test_admin_can_manage_catalog_pages(): void
+    {
+        $admin = User::where('is_admin', true)->first();
+
+        foreach (['admin.products.index', 'admin.products.create', 'admin.banners.index', 'admin.banners.create',
+            'admin.coupons.index', 'admin.coupons.create', 'admin.settings.edit', 'admin.orders.index'] as $route) {
+            $this->actingAs($admin)->get(route($route))->assertOk();
+        }
+
+        $this->actingAs($admin)->post(route('admin.coupons.store'), [
+            'code' => 'verano20', 'headline' => '20% de verano', 'type' => 'percent', 'value' => 20,
+            'is_active' => '1', 'show_on_home' => '1',
+        ])->assertRedirect(route('admin.coupons.index'));
+        $this->assertDatabaseHas('coupons', ['code' => 'VERANO20']);
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'phone' => '999 123 4567', 'email' => 'ventas@example.com',
+        ])->assertRedirect();
+        $this->get('/')->assertSee('999 123 4567');
+    }
+}

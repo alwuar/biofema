@@ -1,1 +1,58 @@
-# biofema
+# Biofema · Tienda en línea
+
+Tienda en línea de **Grupo Biofema** (Yuca Film y Vita Film) hecha en Laravel 13, Blade y Tailwind CSS 4.
+
+## Qué incluye
+
+**Tienda**
+- Home con banner administrable, cupones activos, catálogo con ficha técnica (ancho, largo, calibre y rollos por caja), marcas, Nosotros y contacto.
+- Carrito en sesión, con cantidades por caja y cupones de descuento (porcentaje o monto fijo, compra mínima, mínimo de cajas, límite de usos y vigencia).
+- Checkout con los datos de la orden de compra de Biofema:
+  - Razón social, quién solicita, teléfono/WhatsApp y correo.
+  - Entrega: recoger en planta, fletera a domicilio o fletera ocurre. Con fletera, el flete se cotiza después.
+  - Factura (CFDI 4.0): RFC, razón social, C.P. fiscal, régimen fiscal, uso del CFDI y correo.
+  - Forma de pago: tarjeta, transferencia u OXXO.
+- Correo de confirmación al cliente y aviso al correo de pedidos de la empresa.
+
+**Panel del administrador** (`/admin`)
+- Dashboard con ventas de la semana, pedidos nuevos, fletes por cotizar y stock bajo.
+- Pedidos con búsqueda y filtros. Estados: Nuevo → Confirmado → En producción → Enviado o Listo para recoger → Entregado, además de Cotizar flete y Cancelado.
+  - Al capturar el costo del flete, el pedido pasa de «Cotizar flete» a «Nuevo» y el total se recalcula.
+  - Al cancelar, el stock regresa al inventario.
+  - Botón para escribirle al cliente por WhatsApp.
+- Productos e inventario, banners (con fechas de publicación), cupones y textos de la empresa (teléfono, correos, horarios, Nosotros, descripción de cada marca, datos para transferencia).
+
+## Instalación
+
+Requisitos: PHP 8.3+, Composer y Node 20+.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite      # o configura MySQL en .env
+php artisan migrate --seed
+php artisan storage:link            # para las fotos de productos y banners
+npm install
+npm run build                       # o `npm run dev` mientras desarrollas
+php artisan serve
+```
+
+El seeder crea el usuario administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`. **Cámbialos antes de publicar.**
+
+Para que lleguen los correos, configura `MAIL_*` en `.env` y escribe el «Correo que recibe los pedidos» en *Panel → Empresa y textos*. Con `MAIL_MAILER=log` los correos solo se guardan en `storage/logs`.
+
+## Pendiente antes de publicar
+
+- **Productos reales.** Los 6 productos del seeder (medidas, precios y stock) son de ejemplo. Edítalos en *Panel → Productos*.
+- **Datos de contacto y textos.** Teléfono, WhatsApp, correos, Nosotros, la descripción de cada marca y los datos bancarios se capturan en *Panel → Empresa y textos*.
+- **Pasarela de pago.** El pedido se guarda con pago «Pendiente» y el admin lo marca como pagado. Para cobrar en línea con tarjeta u OXXO falta conectar una pasarela (Stripe, Mercado Pago, Openpay o Conekta).
+
+## Pruebas
+
+```bash
+php artisan test
+```
+
+---
+Desarrollado por [agenciavandu.com](https://agenciavandu.com)
