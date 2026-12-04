@@ -32,7 +32,7 @@
     </section>
 
     {{-- Cifras --}}
-    @if ($stats)
+    @if ($stats && AboutPage::visible('cifras'))
         <section class="bg-bio-green-700 text-white">
             <dl data-reveal-stagger class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-12 sm:px-8 lg:grid-cols-4">
                 @foreach ($stats as $stat)
@@ -47,6 +47,7 @@
     @endif
 
     {{-- Historia --}}
+    @if (AboutPage::visible('historia'))
     <section class="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-20 sm:px-8 lg:grid-cols-2">
         <div data-reveal class="order-2 lg:order-1">
             @if ($img = AboutPage::image('about_history_image'))
@@ -68,7 +69,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Misión y visión --}}
+    @if (AboutPage::visible('mision-vision'))
     <section data-reveal-stagger class="mx-auto grid max-w-7xl gap-6 px-5 pt-20 sm:px-8 md:grid-cols-2">
         <div class="rounded-3xl bg-[#fbeee9] p-8 sm:p-10">
             <h2 class="font-display text-2xl font-extrabold text-bio-red-700">Misión</h2>
@@ -80,8 +84,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Valores --}}
-    @if ($values)
+    @if ($values && AboutPage::visible('valores'))
         <section class="mx-auto max-w-7xl px-5 pt-20 sm:px-8">
             <h2 data-reveal class="mb-8 font-display text-3xl font-extrabold text-bio-green-700 sm:text-4xl">Lo que nos mueve</h2>
             <div data-reveal-stagger class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -100,7 +106,7 @@
     @endif
 
     {{-- Línea del tiempo --}}
-    @if ($milestones)
+    @if ($milestones && AboutPage::visible('linea-del-tiempo'))
         <section class="mx-auto max-w-7xl px-5 pt-20 sm:px-8">
             <h2 data-reveal class="mb-10 font-display text-3xl font-extrabold text-bio-green-700 sm:text-4xl">Nuestra historia en fechas</h2>
             <ol data-reveal-stagger class="grid gap-y-10 md:grid-cols-3">
@@ -117,6 +123,7 @@
     @endif
 
     {{-- Planta --}}
+    @if (AboutPage::visible('planta'))
     <section class="mx-auto max-w-7xl px-5 pt-20 sm:px-8">
         <div data-reveal class="grid overflow-hidden rounded-[32px] bg-white lg:grid-cols-2">
             @if ($img = AboutPage::image('about_plant_image'))
@@ -144,7 +151,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Invitación --}}
+    @if (AboutPage::visible('invitacion'))
     <section class="mx-auto max-w-7xl px-5 pt-20 sm:px-8">
         <div data-reveal class="flex flex-wrap items-center justify-between gap-8 rounded-[32px] bg-bio-green px-8 py-10 text-white sm:px-12">
             <div class="max-w-xl">
@@ -159,4 +169,5 @@
             </div>
         </div>
     </section>
+    @endif
 </x-layouts.store>

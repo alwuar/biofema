@@ -5,38 +5,93 @@ namespace App\Support;
 use App\Models\Setting;
 
 /**
- * Contenido de la página «Nosotros». Todo se guarda en `settings` y se edita
- * desde Panel → Nosotros, así la empresa lo cambia sin tocar código.
+ * Contenido de la página «Nosotros», dividido en secciones (módulos).
+ * Todo se guarda en `settings` y se edita desde Panel → Página Nosotros,
+ * una sección a la vez, sin tocar código.
  */
 class AboutPage
 {
-    /** Textos simples: clave => [etiqueta, tipo de campo]. */
-    public const TEXTS = [
-        'about_title' => ['Título (también sale en el inicio)', 'input'],
-        'about_text' => ['Resumen (también sale en el inicio)', 'textarea'],
-        'about_history_title' => ['Título de la historia', 'input'],
-        'about_history_text' => ['Nuestra historia', 'textarea'],
-        'about_mission' => ['Misión', 'textarea'],
-        'about_vision' => ['Visión', 'textarea'],
-        'about_plant_title' => ['Título de la planta', 'input'],
-        'about_plant_text' => ['Texto de la planta', 'textarea'],
-        'about_cta_title' => ['Título de la invitación final', 'input'],
-        'about_cta_text' => ['Texto de la invitación final', 'textarea'],
+    /**
+     * Secciones en el orden en que aparecen en la página.
+     *
+     * texts:  clave => [etiqueta, input|textarea, ayuda opcional]
+     * images: clave => etiqueta
+     * list:   [clave, máximo de renglones, campos (clave => etiqueta)]
+     * toggle: si se puede ocultar de la página
+     */
+    public const SECTIONS = [
+        'portada' => [
+            'title' => 'Portada',
+            'description' => 'Lo primero que se ve: título, resumen y foto principal. El título y el resumen también salen en el inicio.',
+            'texts' => [
+                'about_title' => ['Título', 'input'],
+                'about_text' => ['Resumen', 'textarea'],
+            ],
+            'images' => ['about_hero_image' => 'Foto principal'],
+            'toggle' => false,
+        ],
+        'cifras' => [
+            'title' => 'Cifras',
+            'description' => 'La franja verde con números grandes (años, clientes, estados…).',
+            'list' => ['about_stats', 4, ['value' => 'Cifra', 'label' => 'Descripción']],
+            'toggle' => true,
+        ],
+        'historia' => [
+            'title' => 'Historia',
+            'description' => 'Cómo empezó la empresa y cómo ha crecido.',
+            'texts' => [
+                'about_history_title' => ['Título', 'input'],
+                'about_history_text' => ['Texto', 'textarea', 'Deja una línea en blanco para separar párrafos.'],
+            ],
+            'images' => ['about_history_image' => 'Foto de la historia'],
+            'toggle' => true,
+        ],
+        'mision-vision' => [
+            'title' => 'Misión y visión',
+            'description' => 'Las dos tarjetas de misión (rosa) y visión (lima).',
+            'texts' => [
+                'about_mission' => ['Misión', 'textarea'],
+                'about_vision' => ['Visión', 'textarea'],
+            ],
+            'toggle' => true,
+        ],
+        'valores' => [
+            'title' => 'Valores',
+            'description' => '«Lo que nos mueve»: los valores con número.',
+            'list' => ['about_values', 6, ['title' => 'Valor', 'text' => 'Descripción']],
+            'toggle' => true,
+        ],
+        'linea-del-tiempo' => [
+            'title' => 'Línea del tiempo',
+            'description' => 'Fechas importantes de la empresa, de la más antigua a la más reciente.',
+            'list' => ['about_milestones', 8, ['year' => 'Año', 'title' => 'Título', 'text' => 'Descripción']],
+            'toggle' => true,
+        ],
+        'planta' => [
+            'title' => 'Planta',
+            'description' => 'Dónde está la planta. La dirección y el horario se toman de «Empresa y contacto».',
+            'texts' => [
+                'about_plant_title' => ['Título', 'input'],
+                'about_plant_text' => ['Texto', 'textarea', 'Deja una línea en blanco para separar párrafos.'],
+            ],
+            'images' => ['about_plant_image' => 'Foto de la planta'],
+            'toggle' => true,
+        ],
+        'invitacion' => [
+            'title' => 'Invitación final',
+            'description' => 'El bloque verde del final con botones a productos y WhatsApp.',
+            'texts' => [
+                'about_cta_title' => ['Título', 'input'],
+                'about_cta_text' => ['Texto', 'textarea'],
+            ],
+            'toggle' => true,
+        ],
     ];
 
-    /** Listas que se repiten: clave => [etiqueta, número de renglones, campos]. */
-    public const LISTS = [
-        'about_stats' => ['Cifras', 4, ['value' => 'Cifra', 'label' => 'Descripción']],
-        'about_values' => ['Valores', 6, ['title' => 'Valor', 'text' => 'Descripción']],
-        'about_milestones' => ['Línea del tiempo', 8, ['year' => 'Año', 'title' => 'Título', 'text' => 'Descripción']],
-    ];
-
-    /** Fotos: clave => etiqueta. */
-    public const IMAGES = [
-        'about_hero_image' => 'Foto principal',
-        'about_history_image' => 'Foto de la historia',
-        'about_plant_image' => 'Foto de la planta',
-    ];
+    public static function section(string $key): ?array
+    {
+        return self::SECTIONS[$key] ?? null;
+    }
 
     public static function text(string $key): ?string
     {
@@ -57,6 +112,28 @@ class AboutPage
         $path = Setting::get($key);
 
         return $path ? asset('storage/'.$path) : null;
+    }
+
+    /** Si la sección se muestra en la página (todas se muestran salvo que se oculten). */
+    public static function visible(string $section): bool
+    {
+        return ! in_array($section, Setting::list('about_hidden'), true);
+    }
+
+    /** Resumen corto para la tarjeta de la sección en el panel. */
+    public static function preview(string $section): string
+    {
+        $config = self::SECTIONS[$section];
+
+        if (isset($config['list'])) {
+            $count = count(self::items($config['list'][0]));
+
+            return $count === 1 ? '1 renglón' : "{$count} renglones";
+        }
+
+        $first = array_key_first($config['texts'] ?? []);
+
+        return \Illuminate\Support\Str::limit((string) self::text($first), 70) ?: 'Sin texto todavía';
     }
 
     /**

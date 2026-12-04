@@ -43,8 +43,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('cupones', Admin\CouponController::class)
             ->except('show')->parameters(['cupones' => 'coupon'])->names('coupons');
 
-        Route::get('/nosotros', [Admin\AboutController::class, 'edit'])->name('about.edit');
-        Route::put('/nosotros', [Admin\AboutController::class, 'update'])->name('about.update');
+        Route::get('/nosotros', [Admin\AboutController::class, 'index'])->name('about.index');
+        Route::get('/nosotros/{section}', [Admin\AboutController::class, 'edit'])->name('about.edit');
+        Route::put('/nosotros/{section}', [Admin\AboutController::class, 'update'])->name('about.update');
 
         Route::get('/ajustes', [Admin\SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/ajustes', [Admin\SettingController::class, 'update'])->name('settings.update');

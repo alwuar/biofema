@@ -190,30 +190,37 @@ class StoreTest extends TestCase
             ->assertSee('2009');
     }
 
-    public function test_admin_edits_about_page_and_empty_rows_are_ignored(): void
+    public function test_admin_edits_about_page_by_sections(): void
     {
         $admin = User::where('is_admin', true)->first();
 
-        $this->actingAs($admin)->get(route('admin.about.edit'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.about.index'))->assertOk()->assertSee('Línea del tiempo');
+        foreach (array_keys(\App\Support\AboutPage::SECTIONS) as $section) {
+            $this->actingAs($admin)->get(route('admin.about.edit', $section))->assertOk();
+        }
+        $this->actingAs($admin)->get(route('admin.about.edit', 'no-existe'))->assertNotFound();
 
-        $this->actingAs($admin)->put(route('admin.about.update'), [
-            'about_title' => 'Somos Biofema',
-            'about_mission' => 'Nueva misión de prueba',
-            'about_stats' => [
-                ['value' => '30', 'label' => 'años'],
-                ['value' => '', 'label' => ''],
-            ],
-            'about_values' => [['title' => 'Honestidad', 'text' => 'Siempre']],
-            'about_milestones' => [['year' => '1999', 'title' => 'Inicio', 'text' => '']],
-        ])->assertRedirect(route('admin.about.edit'));
+        // Texto
+        $this->actingAs($admin)->put(route('admin.about.update', 'mision-vision'), [
+            'visible' => '1', 'about_mission' => 'Nueva misión de prueba', 'about_vision' => 'Visión',
+        ])->assertRedirect(route('admin.about.index'));
 
-        $this->assertCount(1, \App\Models\Setting::list('about_stats'));
+        // Lista: se guarda en el orden enviado y sin renglones vacíos
+        $this->actingAs($admin)->put(route('admin.about.update', 'valores'), [
+            'visible' => '1',
+            'rows' => [['title' => 'Honestidad', 'text' => 'Siempre'], ['title' => '', 'text' => ''], ['title' => 'Servicio', 'text' => '']],
+        ])->assertRedirect();
+        $this->assertSame(['Honestidad', 'Servicio'], array_column(\App\Models\Setting::list('about_values'), 'title'));
+
+        // Ocultar una sección
+        $this->actingAs($admin)->put(route('admin.about.update', 'linea-del-tiempo'), [
+            'visible' => '0', 'rows' => [['year' => '1999', 'title' => 'Inicio', 'text' => '']],
+        ])->assertRedirect();
 
         $this->get(route('about'))
-            ->assertSee('Somos Biofema')
             ->assertSee('Nueva misión de prueba')
             ->assertSee('Honestidad')
-            ->assertSee('1999')
-            ->assertDontSee('Calidad sin pretextos');
+            ->assertDontSee('Calidad sin pretextos')
+            ->assertDontSee('Nuestra historia en fechas');
     }
 }

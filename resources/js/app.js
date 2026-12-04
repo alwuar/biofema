@@ -57,3 +57,40 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     items.forEach((el) => observer.observe(el));
 });
+
+// Panel: renglones que se agregan, quitan y reordenan (cifras, valores, fechas…).
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-rows]').forEach((box) => {
+        const list = box.querySelector('[data-rows-list]');
+        const template = box.querySelector('[data-row-template]');
+        const addButton = box.querySelector('[data-row-add]');
+        const max = parseInt(box.dataset.max, 10);
+
+        // Los nombres se numeran según el orden en pantalla, así se guarda en ese orden.
+        const renumber = () => {
+            list.querySelectorAll('[data-row]').forEach((row, i) => {
+                row.querySelectorAll('[data-name]').forEach((input) => {
+                    input.name = `rows[${i}][${input.dataset.name}]`;
+                });
+            });
+            addButton.hidden = list.children.length >= max;
+        };
+
+        addButton.addEventListener('click', () => {
+            list.append(template.content.firstElementChild.cloneNode(true));
+            renumber();
+            list.lastElementChild.querySelector('input')?.focus();
+        });
+
+        list.addEventListener('click', (event) => {
+            const row = event.target.closest('[data-row]');
+            if (!row) return;
+            if (event.target.closest('[data-row-remove]')) row.remove();
+            if (event.target.closest('[data-row-up]') && row.previousElementSibling) row.previousElementSibling.before(row);
+            if (event.target.closest('[data-row-down]') && row.nextElementSibling) row.nextElementSibling.after(row);
+            renumber();
+        });
+
+        renumber();
+    });
+});
