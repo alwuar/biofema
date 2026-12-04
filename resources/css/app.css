@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+/* Tipografías servidas desde el propio sitio */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/poppins/800.css';
+
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+    /* Identidad Biofema */
+    --color-bio-green: #219a50;
+    --color-bio-green-600: #1a7f42;
+    --color-bio-green-700: #12663f;
+    --color-bio-lime: #afc53b;
+    --color-bio-lime-soft: #c9e07a;
+    --color-bio-red: #ce3b30;
+    --color-bio-red-700: #a32a20;
+
+    /* Superficies */
+    --color-ink: #10221a;
+    --color-night: #0b2417;
+    --color-night-900: #071a10;
+    --color-night-700: #0e2c1c;
+    --color-night-line: #24452f;
+    --color-night-ring: #2f5a3f;
+    --color-mist: #b9d3c2;
+    --color-paper: #f4f7f2;
+    --color-cream: #fbf8f1;
+    --color-line: #dde7da;
+    --color-muted: #4b5e52;
+    --color-muted-2: #5a6b60;
+}
+
+/* Componentes de la marca */
+@utility btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bio-lime;
+}
+@utility btn-primary {
+    @apply btn bg-bio-green text-white hover:bg-bio-green-700;
+}
+@utility btn-lime {
+    @apply btn bg-bio-lime text-night hover:bg-bio-lime-soft;
+}
+@utility btn-dark {
+    @apply btn bg-ink text-white hover:bg-night;
+}
+@utility btn-outline {
+    @apply btn border border-line bg-white text-ink hover:border-bio-green;
+}
+@utility field {
+    @apply flex flex-col gap-1.5 text-sm font-medium text-ink;
+}
+@utility input {
+    @apply min-h-11 w-full rounded-xl border border-[#cfdccb] bg-white px-3 py-2.5 text-[15px] font-normal text-ink outline-none focus:border-bio-green focus:ring-2 focus:ring-bio-green/20;
+}
+@utility card {
+    @apply rounded-2xl border border-line bg-white;
+}
+@utility error {
+    @apply text-[13px] font-normal text-bio-red-700;
+}
+
+/* ───────── Animaciones ───────── */
+@theme {
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-float-slow: float 7.5s ease-in-out -2s infinite;
+    --animate-bump: bump 0.5s ease-out;
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-8px); }
+    }
+    @keyframes bump {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.35); }
+        100% { transform: scale(1); }
+    }
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes pop {
+        from { opacity: 0; transform: translateY(8px) scale(0.9); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes toast {
+        0% { opacity: 0; transform: translateY(-12px); }
+        10%, 85% { opacity: 1; transform: none; }
+        100% { opacity: 0; transform: translateY(-12px); }
+    }
+}
+
+/* Entrada del banner: cada elemento sube con un pequeño retraso (--d). */
+@utility intro {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+}
+@utility intro-pop {
+    animation: pop 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+}
+
+/* Aparición al hacer scroll (solo si hay JS; sin JS todo se ve normal). */
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0s);
+}
+.js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Tarjetas que se levantan al pasar el mouse. */
+@utility lift {
+    transition:
+        transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+        box-shadow 0.3s,
+        border-color 0.3s;
+    &:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px -18px rgb(18 102 63 / 0.35);
+        border-color: var(--color-bio-green);
+    }
+}
+
+/* El rollo de película se desenrolla un poco al pasar el mouse. */
+.roll-art {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:hover .roll-art {
+    transform: translateX(6px) scaleX(1.06);
+}
+
+/* Aviso flotante (p. ej. "Agregaste ... al carrito"). */
+@utility toast {
+    animation: toast 3.6s ease-in-out both;
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .js [data-reveal] { opacity: 1; transform: none; }
+}
