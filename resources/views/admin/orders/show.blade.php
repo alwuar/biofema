@@ -5,7 +5,7 @@
 <x-layouts.admin title="Pedido #{{ $order->number }}">
     <a href="{{ route('admin.orders.index') }}" class="text-sm text-muted-2 hover:text-ink">← Pedidos</a>
     <div class="mt-2 mb-6 flex flex-wrap items-center gap-3">
-        <h1 class="font-mono text-3xl font-bold">#{{ $order->number }}</h1>
+        <h1 class="font-display text-3xl font-bold">#{{ $order->number }}</h1>
         <span class="rounded-full px-3 py-1 text-sm font-semibold {{ $order->status->badge() }}">{{ $order->status->label() }}</span>
         <span class="text-sm text-muted-2">{{ $order->created_at->format('d/m/Y H:i') }}</span>
         @if ($wa = $order->whatsappUrl('Hola '.$order->requester_name.', te escribimos de Biofema sobre tu pedido #'.$order->number))

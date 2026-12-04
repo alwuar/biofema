@@ -57,24 +57,3 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     items.forEach((el) => observer.observe(el));
 });
-
-// Las mascotas y anillos del banner siguen un poco al mouse (solo en escritorio).
-document.addEventListener('DOMContentLoaded', () => {
-    const scene = document.querySelector('[data-parallax-scene]');
-    if (!scene || reduceMotion || !window.matchMedia('(pointer: fine)').matches) return;
-    const layers = scene.querySelectorAll('[data-depth]');
-    let frame = null;
-    scene.addEventListener('pointermove', (event) => {
-        const rect = scene.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-            layers.forEach((layer) => {
-                const depth = parseFloat(layer.dataset.depth);
-                layer.style.translate = `${x * depth}px ${y * depth}px`;
-            });
-        });
-    });
-    scene.addEventListener('pointerleave', () => layers.forEach((layer) => (layer.style.translate = '0 0')));
-});

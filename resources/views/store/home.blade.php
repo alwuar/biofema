@@ -1,59 +1,53 @@
 @php
     $banner = $banners->first();
     $money = fn ($v) => '$'.number_format((float) $v, 2);
+    $num = fn ($v) => \App\Models\Product::num($v);
+    $check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#219A50" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 @endphp
 <x-layouts.store>
     {{-- Banner principal --}}
-    <section id="inicio" class="grid-tech animate-grid-pan overflow-hidden bg-night text-white">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-10 px-5 pt-16 pb-14 sm:px-8 lg:pt-20">
-            <div class="min-w-0 flex-[1_1_520px]">
+    <section id="inicio" class="relative overflow-hidden bg-cream">
+        <div class="mx-auto grid max-w-7xl items-center gap-8 px-5 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
+            <div class="relative z-10 pb-4 lg:pb-20">
                 @if ($banner)
                     @if ($banner->eyebrow)
-                        <p class="intro font-mono text-[13px] tracking-[0.08em] text-bio-lime uppercase">// {{ $banner->eyebrow }}<span class="animate-blink">_</span></p>
+                        <p class="intro inline-block -rotate-2 rounded-md bg-bio-red px-3 py-1 text-sm font-bold text-white">{{ $banner->eyebrow }}</p>
                     @endif
-                    <h1 style="--d:.1s" class="intro mt-4 mb-4 font-display text-4xl leading-[1.06] font-extrabold sm:text-5xl lg:text-[58px]">
+                    <h1 style="--d:.08s" class="intro mt-5 font-display text-[42px] leading-[1.04] font-extrabold tracking-tight text-bio-green-700 sm:text-6xl lg:text-[66px]">
                         {{ $banner->title }}
-                        @if ($banner->highlight)<span class="text-bio-lime">{{ $banner->highlight }}</span>@endif
+                        @if ($banner->highlight)<span class="relative inline-block text-ink">{{ $banner->highlight }}<svg class="absolute -bottom-2 left-0 h-3 w-full text-bio-lime" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8c50-6 140-8 196-2" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span>@endif
                     </h1>
                     @if ($banner->subtitle)
-                        <p style="--d:.25s" class="intro mb-8 max-w-xl text-lg leading-relaxed text-mist sm:text-[19px]">{{ $banner->subtitle }}</p>
+                        <p style="--d:.18s" class="intro mt-6 max-w-lg text-lg leading-relaxed text-muted">{{ $banner->subtitle }}</p>
                     @endif
-                    <div style="--d:.4s" class="intro flex flex-wrap gap-3">
+                    <div style="--d:.28s" class="intro mt-8 flex flex-wrap items-center gap-2">
                         @if ($banner->cta_text)
-                            <a href="{{ $banner->cta_url ?: '#productos' }}" class="btn-lime transition-transform hover:-translate-y-0.5">{{ $banner->cta_text }} →</a>
+                            <a href="{{ $banner->cta_url ?: '#productos' }}" class="btn-primary rounded-full px-7">{{ $banner->cta_text }}</a>
                         @endif
-                        <a href="#promociones" class="btn border border-night-ring bg-night-700 text-white hover:border-bio-lime">Ver promociones</a>
+                        <a href="#promociones" class="btn rounded-full px-5 text-bio-green-700 underline decoration-bio-lime decoration-2 underline-offset-4 hover:text-ink">Ver promociones</a>
                     </div>
                 @else
-                    <h1 class="font-display text-5xl font-extrabold">Biofema</h1>
+                    <h1 class="font-display text-6xl font-extrabold text-bio-green-700">Biofema</h1>
                 @endif
 
-                <dl style="--d:.55s" class="intro mt-10 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-night-line bg-night-line">
-                    <div class="bg-night-700 p-4"><dt class="font-mono text-xs text-[#8fb39c]">CERTIFICACIÓN</dt><dd class="mt-1 text-lg font-bold">SGS ✓</dd></div>
-                    <div class="bg-night-700 p-4"><dt class="font-mono text-xs text-[#8fb39c]">CONTACTO ALIMENTOS</dt><dd class="mt-1 text-lg font-bold">FDA ✓</dd></div>
-                    <div class="bg-night-700 p-4"><dt class="font-mono text-xs text-[#8fb39c]">ORIGEN</dt><dd class="mt-1 text-lg font-bold">Yucatán, MX</dd></div>
-                </dl>
-
-                @if ($banners->count() > 1)
-                    <div class="mt-7 flex gap-2" aria-hidden="true">
-                        @foreach ($banners as $b)
-                            <span class="h-1 rounded-full {{ $loop->first ? 'w-7 bg-bio-lime' : 'w-3 bg-night-ring' }}"></span>
-                        @endforeach
-                    </div>
-                @endif
+                <ul style="--d:.38s" class="intro mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+                    <li class="flex items-center gap-2">{!! $check !!}Certificado SGS</li>
+                    <li class="flex items-center gap-2">{!! $check !!}Aprobado FDA para alimentos</li>
+                    <li class="flex items-center gap-2">{!! $check !!}Facturamos</li>
+                </ul>
             </div>
 
-            <div data-parallax-scene class="relative flex h-[440px] min-w-0 flex-[1_1_420px] items-end justify-center gap-2 sm:h-[500px]">
+            <div class="relative flex min-h-[320px] items-end justify-center self-stretch sm:min-h-[460px]">
                 @if ($banner?->image_path)
-                    <img src="{{ $banner->imageUrl() }}" alt="" style="--d:.3s" class="intro relative max-h-full w-auto rounded-2xl object-contain">
+                    <img src="{{ $banner->imageUrl() }}" alt="" class="intro relative max-h-[520px] w-auto object-contain">
                 @else
-                    <div data-depth="6" class="absolute bottom-0 left-[calc(50%-210px)] size-[420px] rounded-full border border-night-ring" aria-hidden="true"><span class="absolute inset-0 animate-spin-slow"><span class="absolute top-1/2 -left-1 size-2 rounded-full bg-bio-lime"></span></span></div>
-                    <div data-depth="10" class="absolute bottom-16 left-[calc(50%-150px)] size-[300px]" aria-hidden="true"><div class="size-full animate-spin-reverse rounded-full border border-dashed border-[#4c7d5b]"></div></div>
-                    <div class="absolute bottom-28 left-[calc(50%-150px)] size-[300px] animate-glow rounded-full bg-bio-green blur-[50px]" aria-hidden="true"></div>
-                    <span data-depth="18" class="intro-pop relative" style="--d:.35s"><img src="{{ asset('images/mascota-yuca.webp') }}" alt="Mascota de Yuca Film" class="h-[280px] w-auto animate-float sm:h-[400px]"></span>
-                    <span data-depth="26" class="intro-pop relative" style="--d:.5s"><img src="{{ asset('images/mascota-vita.webp') }}" alt="Mascota de Vita Film" class="h-[240px] w-auto animate-float-slow sm:h-[340px]"></span>
-                    <span data-depth="34" style="--d:.8s" class="intro-pop absolute top-8 left-[4%] rounded-lg border border-night-ring bg-night-700 px-3 py-2 font-mono text-xs"><span class="animate-pulse text-bio-red">●</span> YUCA FILM</span>
-                    <span data-depth="30" style="--d:.95s" class="intro-pop absolute top-24 right-[2%] rounded-lg border border-night-ring bg-night-700 px-3 py-2 font-mono text-xs"><span class="animate-pulse text-bio-lime">●</span> VITA FILM</span>
+                    {{-- Bloque verde donde están paradas las mascotas --}}
+                    <div class="absolute inset-x-0 bottom-0 h-[76%] overflow-hidden rounded-t-[48px] bg-bio-green" aria-hidden="true">
+                        <svg class="absolute -top-8 -right-8 h-56 w-56 text-bio-green-600" viewBox="0 0 100 100"><path fill="currentColor" d="M50 8c24 0 42 18 42 42-28 0-42-14-42-42zM50 8C26 8 8 26 8 50c28 0 42-14 42-42z"/></svg>
+                    </div>
+                    <span style="--d:.25s" class="intro-pop relative z-10 -mr-4"><img src="{{ asset('images/mascota-yuca.webp') }}" alt="Mascota de Yuca Film" class="h-[290px] w-auto animate-float sm:h-[420px]"></span>
+                    <span style="--d:.4s" class="intro-pop relative z-10"><img src="{{ asset('images/mascota-vita.webp') }}" alt="Mascota de Vita Film" class="h-[240px] w-auto animate-float-slow sm:h-[350px]"></span>
+                    <span style="--d:.6s" class="intro-pop absolute top-2 right-1 z-20 grid size-24 rotate-12 place-items-center rounded-full bg-bio-lime text-center font-display text-[13px] leading-tight font-extrabold text-bio-green-700 shadow-md sm:top-6 sm:right-4 sm:size-32 sm:text-base">Hecho en<br>Yucatán</span>
                 @endif
             </div>
         </div>
@@ -61,71 +55,85 @@
 
     {{-- Cupones --}}
     @if ($coupons->isNotEmpty())
-        <section id="promociones" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-16 sm:px-8">
-            <p data-reveal class="eyebrow">// 01 · Promociones</p>
-            <h2 data-reveal class="mt-2 mb-6 font-display text-3xl font-bold sm:text-[34px]">Cupones activos</h2>
-            <div data-reveal-stagger class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($coupons as $coupon)
-                    <article class="card lift flex flex-col gap-2.5 p-5">
-                        <div class="flex items-center justify-between font-mono text-xs">
-                            <span class="text-muted-2">CUPÓN</span>
-                            @if ($coupon->expires_at)
-                                <span class="text-bio-red-700">VENCE {{ $coupon->expires_at->format('d/m/Y') }}</span>
-                            @endif
-                        </div>
-                        <h3 class="font-display text-[28px] font-extrabold">{{ $coupon->headline }}</h3>
-                        @if ($coupon->description)<p class="text-[15px] text-muted">{{ $coupon->description }}</p>@endif
-                        <div class="mt-1.5 flex items-center justify-between gap-3 rounded-xl bg-night py-2 pr-2 pl-4">
-                            <span class="font-mono text-base font-bold text-bio-lime-soft">{{ $coupon->code }}</span>
-                            <button type="button" data-copy="{{ $coupon->code }}" class="btn min-h-11 bg-bio-lime px-4 py-2 text-sm text-night">Copiar</button>
-                        </div>
-                    </article>
-                @endforeach
+        <section id="promociones" class="scroll-mt-24 bg-white py-16">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <div data-reveal class="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+                    <h2 class="font-display text-3xl font-extrabold text-bio-green-700 sm:text-4xl">Promociones</h2>
+                    <p class="text-muted">Copia el código y úsalo en tu carrito.</p>
+                </div>
+                <div data-reveal-stagger class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($coupons as $coupon)
+                        @php($tone = ['bg-bio-red text-white', 'bg-bio-lime text-bio-green-700', 'bg-bio-green-700 text-white'][$loop->index % 3])
+                        <article class="flex overflow-hidden rounded-2xl {{ $tone }}">
+                            <div class="flex-1 p-6">
+                                <h3 class="font-display text-2xl leading-tight font-extrabold">{{ $coupon->headline }}</h3>
+                                @if ($coupon->description)<p class="mt-1 text-[15px] opacity-90">{{ $coupon->description }}</p>@endif
+                                @if ($coupon->expires_at)<p class="mt-4 text-xs opacity-80">Válido hasta el {{ $coupon->expires_at->format('d/m/Y') }}</p>@endif
+                            </div>
+                            <div class="flex w-36 shrink-0 flex-col items-center justify-center gap-2 border-l-2 border-dashed border-current/30 px-3 py-6 text-center">
+                                <span class="text-xs opacity-80">Código</span>
+                                <span class="font-display text-[15px] leading-tight font-extrabold break-all">{{ $coupon->code }}</span>
+                                <button type="button" data-copy="{{ $coupon->code }}" class="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-ink hover:bg-cream">Copiar</button>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
             </div>
         </section>
     @endif
 
     {{-- Productos --}}
-    <section id="productos" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-18 sm:px-8">
-        <p data-reveal class="eyebrow">// 02 · Catálogo</p>
-        <h2 data-reveal class="mt-2 font-display text-3xl font-bold sm:text-[34px]">Nuestros productos</h2>
-        <p data-reveal class="mt-2 mb-6 text-muted">Compra por caja. Entre más compras, mejor precio.</p>
+    <section id="productos" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-16 sm:px-8">
+        <div data-reveal class="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 class="font-display text-3xl font-extrabold text-bio-green-700 sm:text-4xl">Nuestros productos</h2>
+            <p class="text-muted">Se venden por caja. Entre más cajas, mejor precio.</p>
+        </div>
 
-        <div data-reveal-stagger class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal-stagger class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($products as $product)
-                <article class="card lift group flex flex-col overflow-hidden">
-                    <div class="grid-tech-sm relative flex h-44 flex-col items-center justify-center gap-3.5 bg-[#f2f7ee]">
-                        <span class="absolute top-3 left-3 font-mono text-[11px] text-muted-2">{{ $product->sku }}</span>
+                @php($isYuca = $product->brand === 'yuca-film')
+                <article class="group flex flex-col">
+                    <div @class([
+                        'relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl',
+                        'bg-[#fbeee9]' => $isYuca,
+                        'bg-[#f1f6dc]' => ! $isYuca,
+                    ])>
+                        <img src="{{ $product->brandLogo() }}" alt="{{ $product->brandName() }}" class="absolute top-5 left-5 h-6 w-auto">
                         @if ($product->isLowStock() && $product->stock > 0)
-                            <span class="absolute top-3 right-3 rounded-md bg-bio-red px-2 py-0.5 font-mono text-[11px] text-white">ÚLTIMAS CAJAS</span>
+                            <span class="absolute top-4 right-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-bio-red-700">Últimas cajas</span>
                         @endif
                         @if ($product->image_path)
-                            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="h-28 w-auto object-contain transition-transform duration-500 group-hover:scale-105">
+                            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="h-3/4 w-auto object-contain transition-transform duration-500 group-hover:scale-105">
                         @else
-                            <svg class="roll-art" width="190" height="76" viewBox="0 0 200 80" fill="none" stroke="#12663F" stroke-width="2.5" aria-hidden="true"><ellipse cx="20" cy="40" rx="14" ry="34" fill="#AFC53B" fill-opacity="0.35"/><ellipse cx="20" cy="40" rx="5" ry="12"/><path d="M20 6h160M20 74h160"/><path d="M180 6c8 0 14 15 14 34s-6 34-14 34"/><path d="M60 6v68M100 6v68M140 6v68" stroke-opacity="0.25"/></svg>
+                            {{-- Rollo ilustrado; se reemplaza al subir la foto real desde el panel --}}
+                            <svg class="roll-art mt-6 w-3/5" viewBox="0 0 240 110" aria-hidden="true">
+                                <rect x="40" y="20" width="180" height="70" rx="6" fill="{{ $isYuca ? '#f5d9cf' : '#dfe9b0' }}" stroke="{{ $isYuca ? '#12663F' : '#1A7F42' }}" stroke-width="3"/>
+                                <path d="M62 34h136M62 48h110" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+                                <ellipse cx="40" cy="55" rx="16" ry="35" fill="#ffffff" stroke="{{ $isYuca ? '#12663F' : '#1A7F42' }}" stroke-width="3"/>
+                                <ellipse cx="40" cy="55" rx="6" ry="13" fill="{{ $isYuca ? '#CE3B30' : '#AFC53B' }}"/>
+                            </svg>
                         @endif
-                        <img src="{{ $product->brandLogo() }}" alt="{{ $product->brandName() }}" class="h-6 w-auto">
                     </div>
-                    <div class="flex flex-1 flex-col gap-2.5 p-5">
-                        <h3 class="font-display text-[19px] font-bold">{{ $product->name }}</h3>
-                        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#e6eee3] bg-[#e6eee3] text-[13px]">
-                            <div class="bg-white px-2.5 py-2"><dt class="font-mono text-[11px] text-muted-2">ANCHO</dt><dd class="font-semibold">{{ \App\Models\Product::num($product->width_cm) }} cm</dd></div>
-                            <div class="bg-white px-2.5 py-2"><dt class="font-mono text-[11px] text-muted-2">LARGO</dt><dd class="font-semibold">{{ \App\Models\Product::num($product->length_m) }} m</dd></div>
-                            <div class="bg-white px-2.5 py-2"><dt class="font-mono text-[11px] text-muted-2">CALIBRE</dt><dd class="font-semibold">{{ $product->gauge_um ?? '—' }} µm</dd></div>
-                            <div class="bg-white px-2.5 py-2"><dt class="font-mono text-[11px] text-muted-2">CAJA</dt><dd class="font-semibold">{{ $product->rolls_per_box ?? '—' }} rollos</dd></div>
-                        </dl>
-                        <div class="mt-auto flex items-center justify-between gap-3 pt-1.5">
-                            <div>
-                                <div class="text-[22px] font-bold">{{ $money($product->price) }}</div>
-                                <div class="text-[13px] text-muted-2">por caja</div>
-                            </div>
+                    <div class="mt-4 flex flex-1 flex-col">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <h3 class="font-display text-xl font-bold">{{ $product->name }}</h3>
+                            <span class="text-xs text-muted-2">{{ $product->sku }}</span>
+                        </div>
+                        <p class="mt-1 text-[15px] text-muted">
+                            {{ $num($product->width_cm) }} cm × {{ $num($product->length_m) }} m{{ $product->gauge_um ? ' · '.$product->gauge_um.' micras' : '' }}
+                            @if ($product->rolls_per_box)
+                                <br>Caja con {{ $product->rolls_per_box }} rollos
+                            @endif
+                        </p>
+                        <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+                            <p><span class="text-2xl font-bold">{{ $money($product->price) }}</span> <span class="text-sm text-muted-2">por caja</span></p>
                             @if ($product->stock > 0)
                                 <form method="POST" action="{{ route('cart.add', $product) }}">
                                     @csrf
-                                    <button class="btn-primary transition-transform active:scale-95">Agregar +</button>
+                                    <button class="btn-primary rounded-full px-5 active:scale-95">Agregar</button>
                                 </form>
                             @else
-                                <span class="font-mono text-xs text-muted-2">AGOTADO</span>
+                                <span class="text-sm font-semibold text-muted-2">Agotado</span>
                             @endif
                         </div>
                     </div>
@@ -135,47 +143,48 @@
     </section>
 
     {{-- Marcas --}}
-    <section id="marcas" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-18 sm:px-8">
-        <p data-reveal class="eyebrow">// 03 · Marcas</p>
-        <h2 data-reveal class="mt-2 mb-6 font-display text-3xl font-bold sm:text-[34px]">Dos marcas, una misma calidad</h2>
+    <section id="marcas" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-20 sm:px-8">
+        <h2 data-reveal class="mb-8 font-display text-3xl font-extrabold text-bio-green-700 sm:text-4xl">Nuestras marcas</h2>
         <div data-reveal-stagger class="grid gap-6 lg:grid-cols-2">
-            @foreach ([
-                ['yuca-film', 'Yuca Film', 'mascota-yuca.webp', \App\Models\Setting::get('yuca_text'), 'h-9', 'h-64'],
-                ['vita-film', 'Vita Film', 'mascota-vita.webp', \App\Models\Setting::get('vita_text'), 'h-11', 'h-60'],
-            ] as [$slug, $name, $mascot, $text, $logoH, $mascotH])
-                <div class="grid-tech group flex min-h-72 items-end gap-6 overflow-hidden rounded-[20px] bg-night px-8 pt-8">
-                    <div class="flex flex-1 flex-col gap-3.5 pb-8">
-                        <div class="self-start rounded-xl bg-white px-4 py-2.5"><img src="{{ asset('images/'.$slug.'.png') }}" alt="{{ $name }}" class="block {{ $logoH }} w-auto"></div>
-                        <p class="text-[15px] leading-relaxed text-mist">{{ $text }}</p>
-                    </div>
-                    <img src="{{ asset('images/'.$mascot) }}" alt="" class="hidden {{ $mascotH }} w-auto translate-y-3 transition-transform duration-500 group-hover:translate-y-0 group-hover:-rotate-3 sm:block">
+            <div class="group relative flex min-h-80 items-end overflow-hidden rounded-3xl bg-[#fbeee9]">
+                <div class="absolute top-0 left-0 flex h-2.5 w-full" aria-hidden="true"><span class="flex-1 bg-bio-green-700"></span><span class="flex-1 bg-white"></span><span class="flex-1 bg-bio-red"></span></div>
+                <div class="relative z-10 flex-1 self-center p-8 pr-2">
+                    <img src="{{ asset('images/yuca-film.png') }}" alt="Yuca Film" class="h-10 w-auto">
+                    <p class="mt-4 max-w-xs leading-relaxed text-muted">{{ \App\Models\Setting::get('yuca_text') }}</p>
                 </div>
-            @endforeach
+                <img src="{{ asset('images/mascota-yuca.webp') }}" alt="" class="hidden h-72 w-auto translate-y-8 transition-transform duration-500 group-hover:translate-y-3 sm:block">
+            </div>
+            <div class="group relative flex min-h-80 items-end overflow-hidden rounded-3xl bg-[#f1f6dc]">
+                <div class="absolute top-0 left-0 h-2.5 w-full bg-bio-lime" aria-hidden="true"></div>
+                <div class="relative z-10 flex-1 self-center p-8 pr-2">
+                    <img src="{{ asset('images/vita-film.png') }}" alt="Vita Film" class="h-12 w-auto">
+                    <p class="mt-4 max-w-xs leading-relaxed text-muted">{{ \App\Models\Setting::get('vita_text') }}</p>
+                </div>
+                <img src="{{ asset('images/mascota-vita.webp') }}" alt="" class="hidden h-64 w-auto translate-y-8 transition-transform duration-500 group-hover:translate-y-3 sm:block">
+            </div>
         </div>
     </section>
 
     {{-- Nosotros --}}
-    <section id="nosotros" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-18 sm:px-8">
-        <div data-reveal class="card flex flex-wrap gap-12 rounded-3xl p-8 sm:p-12">
-            <div class="min-w-0 flex-[1_1_360px]">
-                <p class="font-mono text-[13px] tracking-[0.08em] text-bio-red">// 04 · NOSOTROS</p>
-                <h2 class="mt-2.5 mb-4 font-display text-3xl leading-tight font-bold sm:text-[34px]">{{ \App\Models\Setting::get('about_title', 'Grupo Biofema') }}</h2>
-                <p class="leading-relaxed whitespace-pre-line text-muted">{{ \App\Models\Setting::get('about_text') }}</p>
+    <section id="nosotros" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-20 sm:px-8">
+        <div data-reveal class="grid gap-10 rounded-3xl bg-bio-green-700 p-8 text-white sm:p-12 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+                <h2 class="font-display text-3xl leading-tight font-extrabold sm:text-4xl">{{ \App\Models\Setting::get('about_title', 'Grupo Biofema') }}</h2>
+                <p class="mt-5 text-lg leading-relaxed whitespace-pre-line text-[#d5e8db]">{{ \App\Models\Setting::get('about_text') }}</p>
             </div>
-            <div data-reveal-stagger class="grid min-w-0 flex-[1_1_360px] grid-cols-2 gap-3">
+            <ul class="grid content-center gap-6 sm:grid-cols-2">
                 @foreach ([
-                    ['PLANTA', 'Hecho en Yucatán', 'Santa Cruz Palomeque, Mérida'],
-                    ['CALIDAD', 'Grado alimenticio', 'Avalado por SGS y FDA'],
-                    ['LOGÍSTICA', 'Envíos por fletera', 'A domicilio u ocurre'],
-                    ['FACTURACIÓN', 'CFDI 4.0', 'Con tus datos fiscales'],
-                ] as [$k, $t, $d])
-                    <div class="lift rounded-2xl border border-line p-4.5">
-                        <div class="font-mono text-[11px] text-bio-green-600">{{ $k }}</div>
-                        <div class="mt-1.5 font-display text-[17px] font-bold">{{ $t }}</div>
-                        <div class="mt-1 text-sm text-muted">{{ $d }}</div>
-                    </div>
+                    ['Planta en Mérida', 'Santa Cruz Palomeque, Yucatán.'],
+                    ['Grado alimenticio', 'Certificado por SGS y aprobado por la FDA.'],
+                    ['Envíos a todo México', 'Por fletera, a domicilio u ocurre.'],
+                    ['Facturamos', 'CFDI 4.0 con tus datos fiscales.'],
+                ] as [$t, $d])
+                    <li class="border-l-4 border-bio-lime pl-4">
+                        <p class="font-display text-lg font-bold">{{ $t }}</p>
+                        <p class="mt-0.5 text-[15px] text-[#d5e8db]">{{ $d }}</p>
+                    </li>
                 @endforeach
-            </div>
+            </ul>
         </div>
     </section>
 </x-layouts.store>

@@ -14,8 +14,8 @@
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-paper font-sans text-ink antialiased">
-    <div class="bg-night-900 px-4 py-2.5 text-center font-mono text-[13px] tracking-wide text-bio-lime-soft">
+<body class="bg-cream font-sans text-ink antialiased">
+    <div class="bg-bio-green-700 px-4 py-2.5 text-center text-sm font-medium text-white">
         {{ $setting('topbar_text', 'Envíos a todo México · Recoge en planta Mérida') }}
     </div>
 
@@ -31,10 +31,10 @@
                 <a href="{{ route('home') }}#nosotros" class="hover:text-bio-green">Nosotros</a>
                 <a href="#contacto" class="hover:text-bio-green">Contacto</a>
             </nav>
-            <a href="{{ route('cart.show') }}" class="btn-dark ml-auto transition-transform hover:-translate-y-0.5 sm:ml-0">
+            <a href="{{ route('cart.show') }}" class="btn ml-auto rounded-full bg-bio-green-700 text-white hover:bg-ink sm:ml-0">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#AFC53B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6.2"/></svg>
                 Carrito
-                <span @class(['inline-block rounded-md bg-bio-lime px-1.5 font-mono text-[13px] text-ink', 'animate-bump' => session('status')])>{{ $cartCount }}</span>
+                <span @class(['inline-grid min-w-6 place-items-center rounded-full bg-bio-lime px-1.5 text-[13px] font-bold text-bio-green-700', 'animate-bump' => session('status')])>{{ $cartCount }}</span>
             </a>
         </div>
     </header>
@@ -43,7 +43,7 @@
         {{ $slot }}
     </main>
 
-    <footer id="contacto" class="grid-tech mt-20 bg-night-900 text-mist">
+    <footer id="contacto" class="mt-20 bg-bio-green-700 text-[#d5e8db]">
         <div data-reveal-stagger class="mx-auto flex max-w-7xl flex-wrap justify-between gap-10 px-5 py-14 text-[15px] leading-relaxed sm:px-8">
             <div class="flex max-w-xs flex-col gap-3">
                 <div class="self-start rounded-xl bg-white px-3.5 py-2.5">
@@ -52,30 +52,30 @@
                 <span>{{ $setting('address') }}</span>
             </div>
             <div class="flex flex-col gap-1">
-                <b class="font-mono text-[13px] text-white">HORARIO</b>
+                <b class="font-display text-white">Horario</b>
                 <span>{{ $setting('hours_weekdays') }}</span>
                 <span>{{ $setting('hours_saturday') }}</span>
             </div>
             <div class="flex flex-col gap-1">
-                <b class="font-mono text-[13px] text-white">CONTACTO</b>
+                <b class="font-display text-white">Contacto</b>
                 @if ($phone = $setting('phone'))
-                    <a href="tel:{{ preg_replace('/\D/', '', $phone) }}" class="text-mist hover:text-white">{{ $phone }}</a>
+                    <a href="tel:{{ preg_replace('/\D/', '', $phone) }}" class="hover:text-white">{{ $phone }}</a>
                 @endif
                 @if ($wa = $setting('whatsapp'))
-                    <a href="https://wa.me/52{{ preg_replace('/\D/', '', $wa) }}" class="text-mist hover:text-white">WhatsApp {{ $wa }}</a>
+                    <a href="https://wa.me/52{{ preg_replace('/\D/', '', $wa) }}" class="hover:text-white">WhatsApp {{ $wa }}</a>
                 @endif
                 @if ($email = $setting('email'))
-                    <a href="mailto:{{ $email }}" class="text-mist hover:text-white">{{ $email }}</a>
+                    <a href="mailto:{{ $email }}" class="hover:text-white">{{ $email }}</a>
                 @endif
             </div>
             <div class="flex flex-col gap-1">
-                <b class="font-mono text-[13px] text-white">PAGOS Y FACTURA</b>
+                <b class="font-display text-white">Pagos y factura</b>
                 <span>Tarjeta · Transferencia · OXXO</span>
                 <span>Facturamos (CFDI 4.0)</span>
             </div>
         </div>
-        <div class="border-t border-night-line px-5 py-5 text-center font-mono text-xs text-[#8fb39c]">
-            © {{ date('Y') }} {{ $setting('company_name', 'Grupo Biofema') }} · Desarrollado por <a href="https://agenciavandu.com" class="text-bio-lime-soft hover:text-white">agenciavandu.com</a>
+        <div class="border-t border-white/15 px-5 py-5 text-center text-xs text-[#b9d3c2]">
+            © {{ date('Y') }} {{ $setting('company_name', 'Grupo Biofema') }} · Desarrollado por <a href="https://agenciavandu.com" class="text-white underline-offset-2 hover:underline">agenciavandu.com</a>
         </div>
     </footer>
 </body>

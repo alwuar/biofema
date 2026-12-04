@@ -6,12 +6,12 @@
     <section class="card p-5">
         @forelse ($banners as $banner)
             <a href="{{ route('admin.banners.edit', $banner) }}" class="flex flex-wrap items-center gap-4 border-t border-[#eef3ec] py-3.5 first:border-t-0 hover:bg-paper">
-                <span class="font-mono text-xs text-muted-2">#{{ $banner->sort_order }}</span>
+                <span class="text-xs text-muted-2">#{{ $banner->sort_order }}</span>
                 <div class="min-w-0 flex-1">
                     <div class="font-semibold">{{ $banner->title }} <span class="text-bio-green">{{ $banner->highlight }}</span></div>
                     <div class="text-[13px] text-muted-2">{{ $banner->starts_at?->format('d/m/Y') ?? 'Desde ya' }} – {{ $banner->ends_at?->format('d/m/Y') ?? 'sin fin' }}</div>
                 </div>
-                <span class="font-mono text-xs">{{ strtoupper($banner->state()) }}</span>
+                <span class="text-sm text-muted">{{ $banner->state() }}</span>
             </a>
         @empty
             <p class="py-4 text-center text-muted-2">Aún no hay banners.</p>

@@ -21,21 +21,21 @@
 </head>
 <body class="bg-paper font-sans text-ink antialiased">
 <div class="flex min-h-screen flex-wrap">
-    <nav aria-label="Menú del panel" class="grid-tech flex w-full flex-col gap-1 bg-night-900 px-4 py-6 text-mist lg:min-h-screen lg:w-64">
+    <nav aria-label="Menú del panel" class="flex w-full flex-col gap-1 bg-bio-green-700 px-4 py-6 text-[#d5e8db] lg:min-h-screen lg:w-64">
         <a href="{{ route('admin.dashboard') }}" class="mb-5 flex items-center gap-3 px-2">
             <span class="rounded-lg bg-white px-2.5 py-1.5"><img src="{{ asset('images/biofema.png') }}" alt="Biofema" class="h-6 w-auto"></span>
-            <span class="font-mono text-xs text-bio-lime">PANEL</span>
+            <span class="text-sm font-semibold text-white">Panel</span>
         </a>
         <div class="flex flex-wrap gap-1 lg:flex-col">
             @foreach ($menu as [$route, $label, $pattern])
                 <a href="{{ route($route) }}" @class([
                     'flex items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium',
-                    'bg-night-700 text-white ring-1 ring-night-ring' => request()->routeIs($pattern),
-                    'hover:bg-night-700 hover:text-white' => ! request()->routeIs($pattern),
+                    'bg-white text-bio-green-700' => request()->routeIs($pattern),
+                    'hover:bg-white/10 hover:text-white' => ! request()->routeIs($pattern),
                 ])>
                     {{ $label }}
                     @if ($route === 'admin.orders.index' && $freightPending)
-                        <span class="rounded-md bg-bio-red px-1.5 font-mono text-xs text-white" title="Fletes por cotizar">{{ $freightPending }}</span>
+                        <span class="rounded-full bg-bio-red px-2 text-xs font-bold text-white" title="Fletes por cotizar">{{ $freightPending }}</span>
                     @endif
                 </a>
             @endforeach

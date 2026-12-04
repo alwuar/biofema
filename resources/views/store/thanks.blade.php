@@ -7,10 +7,9 @@
     <section class="mx-auto flex max-w-5xl flex-wrap items-center gap-10 px-5 py-14 sm:px-8">
         <span class="intro-pop mx-auto"><img src="{{ asset('images/mascota-yuca.webp') }}" alt="Mascota de Yuca Film" class="h-72 w-auto animate-float sm:h-80"></span>
         <div class="intro min-w-0 flex-[1_1_380px]" style="--d:.15s">
-            <p class="eyebrow">// Pedido recibido</p>
-            <h1 class="mt-2 font-display text-4xl font-extrabold text-bio-green-700">¡Gracias por tu pedido!</h1>
+            <h1 class="font-display text-4xl font-extrabold text-bio-green-700">¡Gracias por tu pedido!</h1>
             <p class="mt-3 text-[17px] leading-relaxed text-muted">
-                Pedido <b class="font-mono text-ink">#{{ $order->number }}</b> por <b class="text-ink">{{ $money($order->total) }}</b>.
+                Pedido <b class="text-ink">#{{ $order->number }}</b> por <b class="text-ink">{{ $money($order->total) }}</b>.
                 Te enviamos la confirmación a <b class="text-ink">{{ $order->email }}</b>.
                 @if ($order->usesFreight())
                     En breve te mandamos la cotización del flete y, cuando salga, tu número de guía.
@@ -30,9 +29,9 @@
             </div>
 
             <div class="mt-7 flex flex-wrap gap-3">
-                <a href="{{ route('home') }}" class="btn-primary">Volver a la tienda</a>
+                <a href="{{ route('home') }}" class="btn-primary rounded-full">Volver a la tienda</a>
                 @if ($wa)
-                    <a href="https://wa.me/52{{ preg_replace('/\D/', '', $wa) }}?text={{ rawurlencode('Hola, acabo de hacer el pedido #'.$order->number) }}" class="btn-outline">Escribir por WhatsApp</a>
+                    <a href="https://wa.me/52{{ preg_replace('/\D/', '', $wa) }}?text={{ rawurlencode('Hola, acabo de hacer el pedido #'.$order->number) }}" class="btn-outline rounded-full">Escribir por WhatsApp</a>
                 @endif
             </div>
         </div>

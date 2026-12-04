@@ -6,8 +6,7 @@
 @endphp
 <x-layouts.store title="Carrito · Biofema">
     <div class="mx-auto max-w-7xl px-5 pt-10 pb-4 sm:px-8">
-        <p class="eyebrow">// Carrito y datos</p>
-        <h1 class="mt-2 font-display text-3xl font-bold">Tu pedido</h1>
+        <h1 class="font-display text-3xl font-extrabold text-bio-green-700 sm:text-4xl">Tu pedido</h1>
     </div>
 
     @if (session('status'))
@@ -19,7 +18,7 @@
             <div class="card flex flex-col items-center gap-4 p-12 text-center">
                 <img src="{{ asset('images/mascota-yuca.webp') }}" alt="" class="h-48 w-auto animate-float">
                 <p class="text-lg">Tu carrito está vacío.</p>
-                <a href="{{ route('home') }}#productos" class="btn-primary">Ver productos</a>
+                <a href="{{ route('home') }}#productos" class="btn-primary rounded-full">Ver productos</a>
             </div>
         </div>
     @else
@@ -30,12 +29,12 @@
                     <h2 class="mb-2 font-display text-xl font-bold">Productos</h2>
                     @foreach ($lines as $line)
                         <div class="flex flex-wrap items-center gap-4 border-t border-[#eef3ec] py-4 first-of-type:border-t-0">
-                            <div class="grid-tech-sm flex h-18 w-24 items-center justify-center rounded-xl bg-[#eef6ec] p-2">
+                            <div class="flex h-18 w-24 items-center justify-center rounded-2xl bg-[#f1f6dc] p-2">
                                 <img src="{{ $line->product->brandLogo() }}" alt="{{ $line->product->brandName() }}" class="max-h-10 max-w-full">
                             </div>
                             <div class="min-w-0 flex-[1_1_180px]">
                                 <div class="text-[17px] font-semibold">{{ $line->product->name }}</div>
-                                <div class="mt-1 font-mono text-xs text-muted-2">{{ $line->product->sku }} · {{ $money($line->product->price) }} por caja</div>
+                                <div class="mt-1 text-sm text-muted-2">{{ $line->product->sku }} · {{ $money($line->product->price) }} por caja</div>
                             </div>
                             <form method="POST" action="{{ route('cart.update', $line->product) }}" class="flex items-center rounded-xl border border-[#cfdccb]">
                                 @csrf @method('PATCH')
@@ -160,7 +159,7 @@
                         Cupón de descuento
                         <div class="flex gap-2">
                             <input class="input font-mono uppercase" name="code" value="{{ old('code') }}" placeholder="Ej. BIENVENIDO10">
-                            <button class="btn-dark">Aplicar</button>
+                            <button class="btn rounded-xl bg-bio-green-700 text-white hover:bg-ink">Aplicar</button>
                         </div>
                         @error('code')<span class="rounded-lg bg-[#fbe9e6] px-3 py-2 text-sm text-bio-red-700">{{ $message }}</span>@enderror
                     </form>
@@ -173,7 +172,7 @@
                     <div class="flex justify-between border-t border-line pt-3.5 text-xl font-bold"><dt>Total</dt><dd>{{ $money($cart->total()) }}</dd></div>
                 </dl>
 
-                <button form="checkout" class="btn-primary min-h-13 text-[17px]">Enviar pedido</button>
+                <button form="checkout" class="btn-primary min-h-13 rounded-full text-[17px]">Enviar pedido</button>
                 <p class="text-center text-[13px] text-muted-2">Te confirmamos tu pedido por WhatsApp y correo. Si eliges fletera, el envío se cotiza aparte.</p>
             </aside>
         </div>

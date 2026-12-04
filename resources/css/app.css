@@ -8,8 +8,7 @@
 @import '@fontsource/poppins/600.css';
 @import '@fontsource/poppins/700.css';
 @import '@fontsource/poppins/800.css';
-@import '@fontsource/jetbrains-mono/500.css';
-@import '@fontsource/jetbrains-mono/700.css';
+
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -17,7 +16,6 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     /* Identidad Biofema */
     --color-bio-green: #219a50;
@@ -37,27 +35,13 @@
     --color-night-ring: #2f5a3f;
     --color-mist: #b9d3c2;
     --color-paper: #f4f7f2;
+    --color-cream: #fbf8f1;
     --color-line: #dde7da;
     --color-muted: #4b5e52;
     --color-muted-2: #5a6b60;
 }
 
 /* Componentes de la marca */
-@utility grid-tech {
-    background-image:
-        linear-gradient(rgb(175 197 59 / 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(175 197 59 / 0.1) 1px, transparent 1px);
-    background-size: 44px 44px;
-}
-@utility grid-tech-sm {
-    background-image:
-        linear-gradient(rgb(33 154 80 / 0.12) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(33 154 80 / 0.12) 1px, transparent 1px);
-    background-size: 22px 22px;
-}
-@utility eyebrow {
-    @apply font-mono text-[13px] tracking-[0.08em] text-bio-green-600 uppercase;
-}
 @utility btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bio-lime;
 }
@@ -90,29 +74,11 @@
 @theme {
     --animate-float: float 6s ease-in-out infinite;
     --animate-float-slow: float 7.5s ease-in-out -2s infinite;
-    --animate-spin-slow: spin 60s linear infinite;
-    --animate-spin-reverse: spin-reverse 45s linear infinite;
-    --animate-glow: glow 5s ease-in-out infinite;
-    --animate-grid-pan: grid-pan 30s linear infinite;
-    --animate-blink: blink 1.4s steps(2, start) infinite;
     --animate-bump: bump 0.5s ease-out;
 
     @keyframes float {
         0%, 100% { transform: translateY(0) rotate(0deg); }
-        50% { transform: translateY(-14px) rotate(-1.5deg); }
-    }
-    @keyframes spin-reverse {
-        to { transform: rotate(-360deg); }
-    }
-    @keyframes glow {
-        0%, 100% { opacity: 0.22; transform: scale(1); }
-        50% { opacity: 0.4; transform: scale(1.12); }
-    }
-    @keyframes grid-pan {
-        to { background-position: 44px 44px; }
-    }
-    @keyframes blink {
-        to { visibility: hidden; }
+        50% { transform: translateY(-8px); }
     }
     @keyframes bump {
         0% { transform: scale(1); }
@@ -147,7 +113,7 @@
 /* Aparición al hacer scroll (solo si hay JS; sin JS todo se ve normal). */
 .js [data-reveal] {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(18px);
     transition:
         opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
         transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);

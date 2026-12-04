@@ -15,7 +15,7 @@
         <tbody>
             @forelse ($orders as $order)
                 <tr class="border-t border-[#eef3ec] hover:bg-paper">
-                    <td class="px-2 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="font-mono font-bold text-bio-green-600 hover:underline">#{{ $order->number }}</a></td>
+                    <td class="px-2 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="font-bold text-bio-green-600 hover:underline">#{{ $order->number }}</a></td>
                     <td class="px-2 py-3 text-muted-2">{{ $order->created_at->format('d/m H:i') }}</td>
                     <td class="px-2 py-3">{{ $order->business_name }}</td>
                     <td class="px-2 py-3">{{ $order->boxes() }}</td>
