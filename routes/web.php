@@ -4,6 +4,7 @@ use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\StoreController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 // Tienda
 Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/nosotros', [AboutController::class, 'show'])->name('about');
+Route::get('/preguntas', [InquiryController::class, 'create'])->name('inquiries.create');
+Route::post('/preguntas', [InquiryController::class, 'store'])->middleware('throttle:5,10')->name('inquiries.store');
 
 Route::get('/carrito', [CartController::class, 'show'])->name('cart.show');
 Route::post('/carrito/agregar/{product}', [CartController::class, 'add'])->name('cart.add');
@@ -42,6 +45,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('banners', Admin\BannerController::class)->except('show')->names('banners');
         Route::resource('cupones', Admin\CouponController::class)
             ->except('show')->parameters(['cupones' => 'coupon'])->names('coupons');
+
+        Route::get('/preguntas', [Admin\InquiryController::class, 'index'])->name('inquiries.index');
+        Route::get('/preguntas/{inquiry}', [Admin\InquiryController::class, 'show'])->name('inquiries.show');
+        Route::put('/preguntas/{inquiry}', [Admin\InquiryController::class, 'update'])->name('inquiries.update');
+        Route::post('/preguntas/{inquiry}/responder', [Admin\InquiryController::class, 'reply'])->name('inquiries.reply');
 
         Route::get('/envios', [Admin\ShippingController::class, 'index'])->name('shipping.index');
         Route::put('/envios/tarima', [Admin\ShippingController::class, 'updatePallet'])->name('shipping.pallet');

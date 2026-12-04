@@ -294,4 +294,46 @@ class StoreTest extends TestCase
         // Alto útil 110 cm: 15 por cama × 5 camas = 75.
         $this->assertSame(75, \App\Services\Shipping::boxesPerPallet(Product::where('sku', 'YF-01')->first()));
     }
+
+    public function test_customer_sends_a_quote_request_and_admin_replies(): void
+    {
+        \App\Models\Setting::put(['orders_email' => 'ventas@biofema.test']);
+        $product = Product::first();
+
+        $this->get(route('inquiries.create', ['tipo' => 'cotizacion', 'producto' => $product->id]))->assertOk();
+        $this->get('/')->assertSee('¿Preguntas o cotización?');
+
+        $this->from('/')->post(route('inquiries.store'), [
+            'origin' => 'widget', 'type' => 'cotizacion', 'name' => 'Ana López', 'email' => 'ana@example.com',
+            'phone' => '9991112233', 'product_id' => $product->id, 'boxes' => 50, 'destination' => 'Mérida, Yucatán',
+            'message' => 'Hola, ¿me pueden dar mejor precio por 50 cajas?',
+        ])->assertRedirect('/')->assertSessionHas('inquiry_sent');
+
+        $inquiry = \App\Models\Inquiry::firstOrFail();
+        $this->assertSame('nueva', $inquiry->status);
+        Mail::assertSent(\App\Mail\InquiryReceived::class, fn ($m) => $m->hasTo('ventas@biofema.test') && $m->hasReplyTo('ana@example.com'));
+
+        $admin = User::where('is_admin', true)->first();
+        $this->actingAs($admin)->get(route('admin.inquiries.index'))->assertOk()->assertSee('Ana López');
+        $this->actingAs($admin)->get(route('admin.inquiries.show', $inquiry))->assertOk()->assertSee('50');
+
+        $this->actingAs($admin)->post(route('admin.inquiries.reply', $inquiry), ['reply' => 'Claro, te damos 10% de descuento.'])
+            ->assertRedirect(route('admin.inquiries.show', $inquiry));
+        $this->assertSame('respondida', $inquiry->fresh()->status);
+        Mail::assertSent(\App\Mail\InquiryReply::class, fn ($m) => $m->hasTo('ana@example.com'));
+
+        $this->actingAs($admin)->get(route('admin.inquiries.index', ['estado' => 'respondida']))->assertSee('Ana López');
+        $this->actingAs($admin)->get(route('admin.inquiries.index'))->assertDontSee('Ana López');
+    }
+
+    public function test_inquiry_validation_and_spam_trap(): void
+    {
+        $this->post(route('inquiries.store'), ['type' => 'pregunta', 'name' => '', 'email' => 'x', 'message' => ''])
+            ->assertSessionHasErrors(['name', 'email', 'message']);
+
+        $this->post(route('inquiries.store'), [
+            'type' => 'pregunta', 'name' => 'Bot', 'email' => 'bot@example.com', 'message' => 'Spam spam', 'website' => 'http://spam',
+        ])->assertSessionHas('inquiry_sent');
+        $this->assertSame(0, \App\Models\Inquiry::count());
+    }
 }

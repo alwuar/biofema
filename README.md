@@ -13,8 +13,10 @@ Tienda en línea de **Grupo Biofema** (Yuca Film y Vita Film) hecha en Laravel 1
   - Factura (CFDI 4.0): RFC, razón social, C.P. fiscal, régimen fiscal, uso del CFDI y correo.
   - Forma de pago: tarjeta, transferencia u OXXO.
 - Correo de confirmación al cliente y aviso al correo de pedidos de la empresa.
+- Botón flotante **«¿Preguntas o cotización?»** en toda la tienda (y la página `/preguntas`). El cliente pregunta o pide precio por volumen, con producto, cajas y destino. El mensaje se guarda en el panel y llega al correo de pedidos; al responder ese correo, la respuesta le llega al cliente.
 
 **Panel del administrador** (`/admin`)
+- **Preguntas y cotizaciones**: bandeja con pestañas (pendientes, sin responder, en proceso, respondidas, cerradas), búsqueda, respuesta por correo desde el panel, botón de WhatsApp y notas internas. El menú muestra cuántas hay sin responder.
 - Dashboard con ventas de la semana, pedidos nuevos, fletes por cotizar y stock bajo.
 - Pedidos con búsqueda y filtros. Estados: Nuevo → Confirmado → En producción → Enviado o Listo para recoger → Entregado, además de Cotizar flete y Cancelado.
   - Al capturar el costo del flete, el pedido pasa de «Cotizar flete» a «Nuevo» y el total se recalcula.

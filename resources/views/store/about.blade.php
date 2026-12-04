@@ -163,6 +163,7 @@
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="{{ route('home') }}#productos" class="btn rounded-full bg-white px-6 text-bio-green-700 hover:bg-cream">Ver productos</a>
+                <a href="{{ route('inquiries.create') }}" class="btn rounded-full border-2 border-white px-6 text-white hover:bg-white hover:text-bio-green-700">Escríbenos</a>
                 @if ($whatsapp)
                     <a href="https://wa.me/52{{ preg_replace('/\D/', '', $whatsapp) }}" class="btn rounded-full bg-bio-lime px-6 text-bio-green-700 hover:bg-white">Escríbenos por WhatsApp</a>
                 @endif

@@ -3,6 +3,7 @@
     $menu = [
         ['admin.dashboard', 'Dashboard', 'admin.dashboard'],
         ['admin.orders.index', 'Pedidos', 'admin.orders.*'],
+        ['admin.inquiries.index', 'Preguntas y cotizaciones', 'admin.inquiries.*'],
         ['admin.products.index', 'Productos e inventario', 'admin.products.*'],
         ['admin.shipping.index', 'Envíos y tarimas', 'admin.shipping.*'],
         ['admin.banners.index', 'Banners', 'admin.banners.*'],
@@ -11,6 +12,7 @@
         ['admin.settings.edit', 'Empresa y contacto', 'admin.settings.*'],
     ];
     $freightPending = \App\Models\Order::query()->where('status', \App\Enums\OrderStatus::CotizarFlete)->count();
+    $newInquiries = \App\Models\Inquiry::query()->where('status', 'nueva')->count();
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -36,6 +38,9 @@
                     'hover:bg-white/10 hover:text-white' => ! request()->routeIs($pattern),
                 ])>
                     {{ $label }}
+                    @if ($route === 'admin.inquiries.index' && $newInquiries)
+                        <span class="rounded-full bg-bio-red px-2 text-xs font-bold text-white" title="Sin responder">{{ $newInquiries }}</span>
+                    @endif
                     @if ($route === 'admin.orders.index' && $freightPending)
                         <span class="rounded-full bg-bio-red px-2 text-xs font-bold text-white" title="Fletes por cotizar">{{ $freightPending }}</span>
                     @endif

@@ -136,6 +136,7 @@
                                 <span class="text-sm font-semibold text-muted-2">Agotado</span>
                             @endif
                         </div>
+                        <a href="{{ route('inquiries.create', ['tipo' => 'cotizacion', 'producto' => $product->id]) }}" class="mt-2 self-start text-sm font-semibold text-bio-green-600 underline decoration-bio-lime decoration-2 underline-offset-4 hover:text-ink">¿Compras por volumen? Pide tu precio</a>
                     </div>
                 </article>
             @endforeach

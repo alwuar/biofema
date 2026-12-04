@@ -137,3 +137,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     update();
 });
+
+// Ventana flotante de preguntas.
+document.addEventListener('DOMContentLoaded', () => {
+    const dialog = document.querySelector('[data-inquiry-dialog]');
+    const opener = document.querySelector('[data-inquiry-open]');
+    if (!dialog || !opener || typeof dialog.showModal !== 'function') return;
+
+    opener.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog.showModal();
+        dialog.querySelector('input:not([type=hidden]):not([type=radio])')?.focus();
+    });
+    // Cerrar al hacer clic fuera de la ventana.
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    if (dialog.hasAttribute('data-open-on-load')) dialog.showModal();
+});
