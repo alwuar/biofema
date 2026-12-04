@@ -83,8 +83,9 @@ class StoreTest extends TestCase
 
         $this->post(route('checkout.store'), $this->checkoutData([
             'delivery_method' => 'fletera_domicilio',
-            'destination_city' => 'Campeche',
-            'destination_zip' => '24000',
+            'destination_state' => 'Chiapas',
+            'destination_city' => 'Tuxtla Gutiérrez',
+            'destination_zip' => '29000',
             'address' => 'Calle 10 #20',
         ]))->assertSessionHasNoErrors();
 
@@ -100,7 +101,7 @@ class StoreTest extends TestCase
         $this->post(route('checkout.store'), $this->checkoutData([
             'delivery_method' => 'fletera_ocurre',
             'requires_invoice' => '1',
-        ]))->assertSessionHasErrors(['destination_city', 'destination_zip', 'rfc', 'tax_name', 'tax_zip', 'tax_regime', 'cfdi_use', 'invoice_email']);
+        ]))->assertSessionHasErrors(['destination_state', 'destination_city', 'destination_zip', 'rfc', 'tax_name', 'tax_zip', 'tax_regime', 'cfdi_use', 'invoice_email']);
 
         $this->assertSame(0, Order::count());
     }
@@ -137,7 +138,7 @@ class StoreTest extends TestCase
         $product = Product::first();
         $this->post(route('cart.add', $product), ['quantity' => 3]);
         $this->post(route('checkout.store'), $this->checkoutData([
-            'delivery_method' => 'fletera_ocurre', 'destination_city' => 'Cancún', 'destination_zip' => '77500',
+            'delivery_method' => 'fletera_ocurre', 'destination_state' => 'Jalisco', 'destination_city' => 'Guadalajara', 'destination_zip' => '44100',
         ]));
         $order = Order::firstOrFail();
         $stockAfterOrder = $product->fresh()->stock;
@@ -222,5 +223,75 @@ class StoreTest extends TestCase
             ->assertSee('Honestidad')
             ->assertDontSee('Calidad sin pretextos')
             ->assertDontSee('Nuestra historia en fechas');
+    }
+
+    public function test_boxes_per_pallet_is_calculated_from_box_and_pallet_sizes(): void
+    {
+        // Caja 33 × 24 × 22 cm en tarima 120 × 100, alto útil 165 cm: 15 por cama × 7 camas = 105.
+        $product = Product::where('sku', 'YF-01')->first();
+        $this->assertSame(105, \App\Services\Shipping::boxesPerPallet($product));
+
+        // El peso máximo limita: 1000 kg / 22 kg = 45, pero por medidas caben 40.
+        $this->assertSame(40, \App\Services\Shipping::boxesPerPallet(Product::where('sku', 'YF-03')->first()));
+
+        $product->boxes_per_pallet = 90;
+        $this->assertSame(90, \App\Services\Shipping::boxesPerPallet($product));
+    }
+
+    public function test_freight_is_charged_per_pallet_by_state(): void
+    {
+        // 110 cajas de YF-01 (105 por tarima) = 2 tarimas a Campeche a domicilio ($2,800 c/u).
+        $this->post(route('cart.add', Product::where('sku', 'YF-01')->first()), ['quantity' => 110]);
+
+        $this->post(route('checkout.store'), $this->checkoutData([
+            'delivery_method' => 'fletera_domicilio', 'destination_state' => 'Campeche',
+            'destination_city' => 'Campeche', 'destination_zip' => '24000', 'address' => 'Calle 10',
+        ]))->assertSessionHasNoErrors();
+
+        $order = Order::firstOrFail();
+        $this->assertSame(OrderStatus::Nuevo, $order->status);
+        $this->assertEquals(2, (float) $order->pallets);
+        $this->assertEquals(5600, (float) $order->shipping);
+        $this->assertEquals((float) $order->subtotal + 5600, (float) $order->total);
+        $this->assertEquals(825, (float) $order->total_weight_kg);
+    }
+
+    public function test_minimum_charge_and_states_without_rate(): void
+    {
+        $product = Product::where('sku', 'VF-01')->first();
+        $this->post(route('cart.add', $product), ['quantity' => 2]);
+
+        // Yucatán ocurre: 1 tarima × $900 = $900 (mínimo $600 no aplica).
+        $quote = \App\Services\Shipping::quote(app(\App\Services\Cart::class)->lines(), 'Yucatán', 'fletera_ocurre');
+        $this->assertEquals(900, $quote->price);
+
+        // Jalisco no tiene tarifa: queda por cotizar.
+        $this->post(route('checkout.store'), $this->checkoutData([
+            'delivery_method' => 'fletera_ocurre', 'destination_state' => 'Jalisco',
+            'destination_city' => 'Guadalajara', 'destination_zip' => '44100',
+        ]))->assertSessionHasNoErrors();
+        $this->assertSame(OrderStatus::CotizarFlete, Order::firstOrFail()->status);
+        $this->assertNull(Order::firstOrFail()->shipping);
+    }
+
+    public function test_admin_manages_shipping_rates_and_pallet(): void
+    {
+        $admin = User::where('is_admin', true)->first();
+        $this->actingAs($admin)->get(route('admin.shipping.index'))->assertOk()->assertSee('Cajas por tarima')->assertSee('105');
+
+        $rate = \App\Models\ShippingRate::where('state', 'Jalisco')->first();
+        $this->actingAs($admin)->get(route('admin.shipping.edit', $rate))->assertOk();
+        $this->actingAs($admin)->put(route('admin.shipping.update', $rate), [
+            'is_active' => '1', 'price_home_per_pallet' => '4500', 'price_ocurre_per_pallet' => '', 'carrier' => 'Castores',
+        ])->assertRedirect(route('admin.shipping.index'));
+        $this->assertEquals(4500, (float) $rate->fresh()->price_home_per_pallet);
+        $this->assertNull($rate->fresh()->price_ocurre_per_pallet);
+
+        $this->actingAs($admin)->put(route('admin.shipping.pallet'), [
+            'pallet_length_cm' => 120, 'pallet_width_cm' => 100, 'pallet_base_height_cm' => 15,
+            'pallet_max_height_cm' => 125, 'pallet_max_weight_kg' => 1000,
+        ])->assertRedirect();
+        // Alto útil 110 cm: 15 por cama × 5 camas = 75.
+        $this->assertSame(75, \App\Services\Shipping::boxesPerPallet(Product::where('sku', 'YF-01')->first()));
     }
 }

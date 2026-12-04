@@ -42,8 +42,21 @@
                         <a href="mailto:{{ $order->email }}" class="text-bio-green-600">{{ $order->email }}</a></p>
                     <h3 class="mt-4 mb-1 font-semibold">Entrega · {{ $order->deliveryLabel() }}</h3>
                     @if ($order->usesFreight())
-                        <p>{{ $order->destination_city }}, C.P. {{ $order->destination_zip }}@if ($order->address)<br>{{ $order->address }}@endif</p>
-                        <p class="mt-1 text-muted-2">Para cotizar: {{ $order->boxes() }} {{ $order->boxes() === 1 ? 'caja' : 'cajas' }} · valor {{ $money($order->subtotal - $order->discount) }}</p>
+                        <p>{{ $order->destination_city }}, {{ $order->destination_state }}, C.P. {{ $order->destination_zip }}@if ($order->address)<br>{{ $order->address }}@endif</p>
+                        <div class="mt-3 rounded-xl bg-paper p-3">
+                            <p class="font-semibold">Datos para cotizar con la fletera</p>
+                            <ul class="mt-1 text-muted">
+                                <li>{{ $order->boxes() }} {{ $order->boxes() === 1 ? 'caja' : 'cajas' }} · {{ $order->pallets ? \App\Models\Product::num($order->pallets).' '.((float) $order->pallets === 1.0 ? 'tarima' : 'tarimas') : 'tarimas sin calcular' }}</li>
+                                <li>Peso total: {{ $order->total_weight_kg ? \App\Models\Product::num($order->total_weight_kg).' kg' : 'falta el peso de alguna caja' }}</li>
+                                <li>Valor de la mercancía: {{ $money($order->subtotal - $order->discount) }}</li>
+                                @foreach ($order->items as $item)
+                                    @if ($item->product?->box_length_cm)
+                                        <li>{{ $item->sku }}: caja de {{ \App\Models\Product::num($item->product->box_length_cm) }} × {{ \App\Models\Product::num($item->product->box_width_cm) }} × {{ \App\Models\Product::num($item->product->box_height_cm) }} cm</li>
+                                    @endif
+                                @endforeach
+                                <li>Servicio: {{ $order->delivery_method === 'fletera_ocurre' ? 'ocurre' : 'entrega a domicilio' }}</li>
+                            </ul>
+                        </div>
                     @endif
                     @if ($order->notes)
                         <h3 class="mt-4 mb-1 font-semibold">Notas del cliente</h3><p class="whitespace-pre-line">{{ $order->notes }}</p>

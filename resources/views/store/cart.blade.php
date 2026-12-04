@@ -76,7 +76,7 @@
                             @foreach ($deliveryMethods as $value => $label)
                                 <label class="flex cursor-pointer flex-col gap-1 rounded-xl border border-[#cfdccb] p-4 has-checked:border-2 has-checked:border-bio-green has-checked:bg-[#eef6ec]">
                                     <span class="flex items-center gap-2 font-bold"><input type="radio" name="delivery_method" value="{{ $value }}" class="accent-bio-green" @checked($delivery === $value)> {{ $label }}</span>
-                                    <span class="text-[13px] text-muted">{{ $value === 'planta' ? 'Sin costo · Mérida' : 'Te cotizamos el flete' }}</span>
+                                    <span class="text-[13px] text-muted">{{ $value === 'planta' ? 'Sin costo · Mérida' : 'Precio por tarima según tu estado' }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -85,14 +85,30 @@
                             {{ \App\Models\Setting::get('hours_weekdays') }} · {{ \App\Models\Setting::get('hours_saturday') }}
                         </div>
                         <div data-show-when="delivery_method=fletera_domicilio,fletera_ocurre" class="intro mt-3.5">
-                            <div class="grid gap-4 sm:grid-cols-3">
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <label class="field">Estado
+                                    <select class="input" name="destination_state" data-shipping-state>
+                                        <option value="">Selecciona…</option>
+                                        @foreach ($states as $state)<option value="{{ $state }}" @selected(old('destination_state') === $state)>{{ $state }}</option>@endforeach
+                                    </select>
+                                    @error('destination_state')<span class="error">{{ $message }}</span>@enderror
+                                </label>
                                 <label class="field">Ciudad destino<input class="input" name="destination_city" value="{{ old('destination_city') }}">@error('destination_city')<span class="error">{{ $message }}</span>@enderror</label>
                                 <label class="field">Código postal<input class="input" name="destination_zip" inputmode="numeric" maxlength="5" value="{{ old('destination_zip') }}">@error('destination_zip')<span class="error">{{ $message }}</span>@enderror</label>
-                                <div data-show-when="delivery_method=fletera_domicilio">
+                                <div data-show-when="delivery_method=fletera_domicilio" class="sm:col-span-2">
                                     <label class="field">Dirección de entrega<input class="input" name="address" value="{{ old('address') }}">@error('address')<span class="error">{{ $message }}</span>@enderror</label>
                                 </div>
                             </div>
-                            <p class="mt-3 text-[13px] text-muted-2">Calculamos peso, cajas y medidas por ti y te enviamos la cotización del flete antes de cobrarlo.</p>
+                            <p class="mt-3 rounded-xl bg-[#f1f6dc] px-4 py-3 text-sm">
+                                @if ($palletQuote->pallets)
+                                    Tu pedido ocupa <b>{{ $palletQuote->pallets }} {{ $palletQuote->pallets === 1 ? 'tarima' : 'tarimas' }}</b>
+                                    ({{ $palletQuote->boxes }} {{ $palletQuote->boxes === 1 ? 'caja' : 'cajas' }}@if ($palletQuote->weight), {{ \App\Models\Product::num($palletQuote->weight) }} kg @endif).
+                                    El flete se cobra por tarima según el estado.
+                                @else
+                                    Calculamos peso, cajas y medidas por ti y te enviamos la cotización del flete antes de cobrarlo.
+                                @endif
+                                <span data-shipping-note class="mt-1 block text-muted-2"></span>
+                            </p>
                         </div>
                     </fieldset>
 
@@ -168,12 +184,13 @@
                 <dl class="flex flex-col gap-2.5 text-[15px]">
                     <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ $money($cart->subtotal()) }}</dd></div>
                     <div class="flex justify-between text-[#1a6b37]"><dt>Descuento</dt><dd>− {{ $money($cart->discount()) }}</dd></div>
-                    <div class="flex justify-between"><dt>Entrega</dt><dd><span data-show-when="delivery_method=planta">Gratis (en planta)</span><span data-show-when="delivery_method=fletera_domicilio,fletera_ocurre">Flete por cotizar</span></dd></div>
-                    <div class="flex justify-between border-t border-line pt-3.5 text-xl font-bold"><dt>Total</dt><dd>{{ $money($cart->total()) }}</dd></div>
+                    <div class="flex justify-between"><dt>Entrega</dt><dd><span data-show-when="delivery_method=planta">Gratis (en planta)</span><span data-show-when="delivery_method=fletera_domicilio,fletera_ocurre" data-shipping-price>Flete por cotizar</span></dd></div>
+                    <div class="flex justify-between border-t border-line pt-3.5 text-xl font-bold"><dt>Total</dt><dd data-shipping-total data-base="{{ $cart->total() }}">{{ $money($cart->total()) }}</dd></div>
                 </dl>
 
                 <button form="checkout" class="btn-primary min-h-13 rounded-full text-[17px]">Enviar pedido</button>
-                <p class="text-center text-[13px] text-muted-2">Te confirmamos tu pedido por WhatsApp y correo. Si eliges fletera, el envío se cotiza aparte.</p>
+                <p class="text-center text-[13px] text-muted-2">Te confirmamos tu pedido por WhatsApp y correo. Si eliges fletera y aún no tenemos tarifa para tu estado, te enviamos la cotización.</p>
+                <script type="application/json" id="shipping-data">@json($shippingData)</script>
             </aside>
         </div>
     @endif

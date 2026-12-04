@@ -11,7 +11,7 @@
     <tr><td style="padding:28px">
         @if ($forCustomer)
             <h1 style="margin:0 0 8px;font-size:24px">¡Gracias, {{ $order->requester_name }}!</h1>
-            <p style="margin:0 0 20px;color:#4b5e52">Recibimos tu pedido <b>#{{ $order->number }}</b>. {{ $order->usesFreight() ? 'Te enviaremos la cotización del flete en breve.' : 'Te avisamos cuando esté listo para recoger en planta.' }}</p>
+            <p style="margin:0 0 20px;color:#4b5e52">Recibimos tu pedido <b>#{{ $order->number }}</b>. {{ $order->usesFreight() ? ($order->shipping === null ? 'Te enviaremos la cotización del flete en breve.' : 'Te avisamos cuando salga con su número de guía.') : 'Te avisamos cuando esté listo para recoger en planta.' }}</p>
         @else
             <h1 style="margin:0 0 8px;font-size:24px">Nuevo pedido #{{ $order->number }}</h1>
             <p style="margin:0 0 20px;color:#4b5e52">{{ $order->business_name }} · {{ $order->requester_name }} · {{ $order->phone }} · {{ $order->email }}</p>
@@ -35,7 +35,7 @@
         <p style="margin:20px 0 0;font-size:14px;color:#4b5e52">
             Pago: {{ $order->paymentLabel() }} ·
             Factura: {{ $order->requires_invoice ? 'Sí ('.$order->rfc.')' : 'No' }}
-            @if ($order->usesFreight())<br>Destino: {{ $order->destination_city }}, C.P. {{ $order->destination_zip }} {{ $order->address }}@endif
+            @if ($order->usesFreight())<br>Destino: {{ $order->destination_city }}, {{ $order->destination_state }}, C.P. {{ $order->destination_zip }} {{ $order->address }}@endif
         </p>
         @unless ($forCustomer)
             <p style="margin:24px 0 0"><a href="{{ route('admin.orders.show', $order) }}" style="background:#219a50;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Abrir en el panel</a></p>

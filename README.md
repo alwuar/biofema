@@ -21,7 +21,12 @@ Tienda en línea de **Grupo Biofema** (Yuca Film y Vita Film) hecha en Laravel 1
   - Al cancelar, el stock regresa al inventario.
   - Botón para escribirle al cliente por WhatsApp.
 - Productos e inventario, banners (con fechas de publicación), cupones y datos de la empresa (teléfono, correos, horarios, descripción de cada marca, datos para transferencia).
-- **Página Nosotros** (`/nosotros`) editable desde *Panel → Página Nosotros*: portada, historia, cifras, misión y visión, valores, línea del tiempo, planta e invitación final, con fotos opcionales. Trae textos **de ejemplo inventados** que la empresa debe reemplazar.
+- **Envíos y tarimas** (*Panel → Envíos y tarimas*): el flete se cobra por tarima.
+  - Medidas de la tarima (por omisión 120 × 100 cm, altura máxima 180 cm, 1,000 kg).
+  - Medidas y peso de la caja de cada producto. El sistema calcula las cajas por tarima (cajas por cama × camas, sin pasar el peso máximo) o se fija a mano.
+  - Tarifa por estado (los 32): precio por tarima a domicilio y ocurre, cobro mínimo, fletera y tiempo de entrega.
+  - En el checkout el cliente elige su estado y ve el flete estimado (tarimas × precio). Si el estado no tiene tarifa, el pedido llega como «Cotizar flete» con los datos que pide la fletera: cajas, peso, medidas, valor y servicio.
+- **Página Nosotros** (`/nosotros`) editable por secciones desde *Panel → Página Nosotros*: portada, historia, cifras, misión y visión, valores, línea del tiempo, planta e invitación final, con fotos opcionales. Trae textos **de ejemplo inventados** que la empresa debe reemplazar.
 
 ## Instalación
 
@@ -47,6 +52,7 @@ Para que lleguen los correos, configura `MAIL_*` en `.env` y escribe el «Correo
 
 - **Productos reales.** Los 6 productos del seeder (medidas, precios y stock) son de ejemplo. Edítalos en *Panel → Productos*.
 - **Datos de contacto.** Teléfono, WhatsApp, correos, la descripción de cada marca y los datos bancarios se capturan en *Panel → Empresa y contacto*.
+- **Medidas y tarifas de envío.** Las medidas de caja y las tarifas de Yucatán, Campeche y Quintana Roo del seeder son de ejemplo. Los demás estados quedan «por cotizar».
 - **Página Nosotros.** La historia, cifras, fechas y valores del seeder son inventados; se cambian en *Panel → Página Nosotros*.
 - **Pasarela de pago.** El pedido se guarda con pago «Pendiente» y el admin lo marca como pagado. Para cobrar en línea con tarjeta u OXXO falta conectar una pasarela (Stripe, Mercado Pago, Openpay o Conekta).
 

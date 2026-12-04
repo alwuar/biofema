@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ShippingRate;
 use App\Services\Cart;
+use App\Services\Shipping;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,9 +17,14 @@ class CartController extends Controller
 
     public function show(): View
     {
+        $lines = $this->cart->lines();
+
         return view('store.cart', [
             'cart' => $this->cart,
-            'lines' => $this->cart->lines(),
+            'lines' => $lines,
+            'states' => ShippingRate::STATES,
+            'shippingData' => Shipping::clientData($lines),
+            'palletQuote' => Shipping::quote($lines, null, 'fletera_domicilio'),
             'deliveryMethods' => Order::DELIVERY_METHODS,
             'paymentMethods' => Order::PAYMENT_METHODS,
             'taxRegimes' => Order::TAX_REGIMES,

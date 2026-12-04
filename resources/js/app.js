@@ -94,3 +94,46 @@ document.addEventListener('DOMContentLoaded', () => {
         renumber();
     });
 });
+
+// Checkout: flete estimado en vivo según estado y tipo de entrega (el servidor lo vuelve a calcular).
+document.addEventListener('DOMContentLoaded', () => {
+    const dataEl = document.getElementById('shipping-data');
+    if (!dataEl) return;
+    const data = JSON.parse(dataEl.textContent);
+    const priceEl = document.querySelector('[data-shipping-price]');
+    const totalEl = document.querySelector('[data-shipping-total]');
+    const noteEl = document.querySelector('[data-shipping-note]');
+    const stateEl = document.querySelector('[data-shipping-state]');
+    const money = (n) => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const base = parseFloat(totalEl.dataset.base);
+
+    const update = () => {
+        const method = document.querySelector('input[name="delivery_method"]:checked')?.value;
+        let shipping = 0;
+        let label = 'Flete por cotizar';
+        let note = '';
+
+        if (method && method !== 'planta') {
+            const rate = data.rates[stateEl.value];
+            const perPallet = rate ? rate[method === 'fletera_ocurre' ? 'ocurre' : 'home'] : null;
+            if (!stateEl.value) {
+                note = 'Elige tu estado para calcular el flete.';
+            } else if (perPallet == null || data.fraction == null) {
+                note = 'Aún no tenemos tarifa para este destino: te enviamos la cotización.';
+            } else {
+                const pallets = Math.max(1, Math.ceil(Math.round(data.fraction * 10000) / 10000));
+                shipping = Math.max(pallets * perPallet, rate.min || 0);
+                label = money(shipping);
+                note = `${pallets} ${pallets === 1 ? 'tarima' : 'tarimas'} × ${money(perPallet)}` + (rate.days ? ` · Entrega estimada: ${rate.days}` : '');
+            }
+        }
+        priceEl.textContent = label;
+        noteEl.textContent = note;
+        totalEl.textContent = money(base + shipping);
+    };
+
+    document.addEventListener('change', (e) => {
+        if (e.target.matches('[name="delivery_method"], [data-shipping-state]')) update();
+    });
+    update();
+});

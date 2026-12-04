@@ -14,7 +14,7 @@ class Product extends Model
 
     protected $fillable = [
         'brand', 'sku', 'name', 'slug', 'description', 'width_cm', 'length_m', 'gauge_um',
-        'rolls_per_box', 'price', 'stock', 'low_stock_threshold', 'image_path', 'is_active', 'sort_order',
+        'rolls_per_box', 'box_length_cm', 'box_width_cm', 'box_height_cm', 'box_weight_kg', 'boxes_per_pallet', 'price', 'stock', 'low_stock_threshold', 'image_path', 'is_active', 'sort_order',
     ];
 
     protected function casts(): array
@@ -23,6 +23,10 @@ class Product extends Model
             'price' => 'decimal:2',
             'width_cm' => 'decimal:2',
             'length_m' => 'decimal:2',
+            'box_length_cm' => 'decimal:2',
+            'box_width_cm' => 'decimal:2',
+            'box_height_cm' => 'decimal:2',
+            'box_weight_kg' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }

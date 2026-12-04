@@ -47,7 +47,7 @@ class Order extends Model
     protected $fillable = [
         'number', 'status', 'payment_status', 'payment_method',
         'business_name', 'requester_name', 'phone', 'email',
-        'delivery_method', 'destination_city', 'destination_zip', 'address', 'carrier', 'tracking_number',
+        'delivery_method', 'destination_state', 'destination_city', 'destination_zip', 'address', 'pallets', 'total_weight_kg', 'carrier', 'tracking_number',
         'requires_invoice', 'rfc', 'tax_name', 'tax_zip', 'tax_regime', 'cfdi_use', 'invoice_email',
         'coupon_code', 'subtotal', 'discount', 'shipping', 'total',
         'notes', 'admin_notes', 'cancel_reason',

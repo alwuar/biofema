@@ -4,6 +4,7 @@
         ['admin.dashboard', 'Dashboard', 'admin.dashboard'],
         ['admin.orders.index', 'Pedidos', 'admin.orders.*'],
         ['admin.products.index', 'Productos e inventario', 'admin.products.*'],
+        ['admin.shipping.index', 'Envíos y tarimas', 'admin.shipping.*'],
         ['admin.banners.index', 'Banners', 'admin.banners.*'],
         ['admin.coupons.index', 'Cupones', 'admin.coupons.*'],
         ['admin.about.index', 'Página Nosotros', 'admin.about.*'],

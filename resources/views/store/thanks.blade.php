@@ -11,8 +11,10 @@
             <p class="mt-3 text-[17px] leading-relaxed text-muted">
                 Pedido <b class="text-ink">#{{ $order->number }}</b> por <b class="text-ink">{{ $money($order->total) }}</b>.
                 Te enviamos la confirmación a <b class="text-ink">{{ $order->email }}</b>.
-                @if ($order->usesFreight())
+                @if ($order->usesFreight() && $order->shipping === null)
                     En breve te mandamos la cotización del flete y, cuando salga, tu número de guía.
+                @elseif ($order->usesFreight())
+                    Incluye el flete a {{ $order->destination_state }} ({{ \App\Models\Product::num($order->pallets) }} {{ (float) $order->pallets === 1.0 ? 'tarima' : 'tarimas' }}). Cuando salga te mandamos tu número de guía.
                 @else
                     Te avisamos cuando esté listo para recoger en planta.
                 @endif
@@ -24,7 +26,7 @@
                     <p class="mt-2 text-sm whitespace-pre-line text-muted">{{ $bank }}</p>
                     <p class="mt-2 text-sm text-muted">Usa <b class="font-mono text-ink">#{{ $order->number }}</b> como referencia.</p>
                 @else
-                    <p class="mt-2 text-sm text-muted">Te enviaremos la liga o ficha de pago junto con la confirmación de tu pedido{{ $order->usesFreight() ? ' y la cotización del flete' : '' }}.</p>
+                    <p class="mt-2 text-sm text-muted">Te enviaremos la liga o ficha de pago junto con la confirmación de tu pedido{{ $order->usesFreight() && $order->shipping === null ? ' y la cotización del flete' : '' }}.</p>
                 @endif
             </div>
 

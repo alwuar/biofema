@@ -7,6 +7,8 @@ use App\Mail\OrderPlaced;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Setting;
+use App\Models\ShippingRate;
+use App\Services\Shipping;
 use App\Services\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +34,7 @@ class CheckoutController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'email' => ['required', 'email', 'max:160'],
             'delivery_method' => ['required', Rule::in(array_keys(Order::DELIVERY_METHODS))],
+            'destination_state' => ['required_unless:delivery_method,planta', 'nullable', Rule::in(ShippingRate::STATES)],
             'destination_city' => ['required_unless:delivery_method,planta', 'nullable', 'string', 'max:120'],
             'destination_zip' => ['required_unless:delivery_method,planta', 'nullable', 'digits:5'],
             'address' => ['required_if:delivery_method,fletera_domicilio', 'nullable', 'string', 'max:255'],
@@ -49,6 +52,7 @@ class CheckoutController extends Controller
             'requester_name' => 'nombre de quien solicita',
             'phone' => 'teléfono',
             'email' => 'correo',
+            'destination_state' => 'estado',
             'destination_city' => 'ciudad destino',
             'destination_zip' => 'código postal',
             'address' => 'dirección',
@@ -65,6 +69,11 @@ class CheckoutController extends Controller
         $subtotal = $this->cart->subtotal();
         $discount = $this->cart->discount();
         $freight = $data['delivery_method'] !== 'planta';
+        if (! $freight) {
+            $data['destination_state'] = null;
+        }
+        // Flete calculado por tarimas; si no hay tarifa para el destino queda «por cotizar».
+        $quote = Shipping::quote($lines, $data['destination_state'] ?? null, $data['delivery_method']);
 
         if (! $data['requires_invoice']) {
             foreach (['rfc', 'tax_name', 'tax_zip', 'tax_regime', 'cfdi_use', 'invoice_email'] as $field) {
@@ -74,17 +83,20 @@ class CheckoutController extends Controller
             $data['rfc'] = strtoupper($data['rfc']);
         }
 
-        $order = DB::transaction(function () use ($data, $lines, $coupon, $subtotal, $discount, $freight) {
+        $order = DB::transaction(function () use ($data, $lines, $coupon, $subtotal, $discount, $freight, $quote) {
             $order = Order::create([
                 ...$data,
                 'number' => Order::nextNumber(),
-                'status' => $freight ? OrderStatus::CotizarFlete : OrderStatus::Nuevo,
+                'status' => $freight && $quote->price === null ? OrderStatus::CotizarFlete : OrderStatus::Nuevo,
                 'payment_status' => 'pendiente',
                 'coupon_code' => $coupon?->code,
                 'subtotal' => $subtotal,
                 'discount' => $discount,
-                'shipping' => $freight ? null : 0,
-                'total' => round($subtotal - $discount, 2),
+                'shipping' => $quote->price,
+                'pallets' => $quote->pallets,
+                'total_weight_kg' => $quote->weight,
+                'carrier' => $freight ? $quote->rate?->carrier : null,
+                'total' => round($subtotal - $discount + (float) $quote->price, 2),
             ]);
 
             foreach ($lines as $line) {

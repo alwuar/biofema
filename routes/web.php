@@ -43,6 +43,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('cupones', Admin\CouponController::class)
             ->except('show')->parameters(['cupones' => 'coupon'])->names('coupons');
 
+        Route::get('/envios', [Admin\ShippingController::class, 'index'])->name('shipping.index');
+        Route::put('/envios/tarima', [Admin\ShippingController::class, 'updatePallet'])->name('shipping.pallet');
+        Route::get('/envios/{rate}', [Admin\ShippingController::class, 'edit'])->whereNumber('rate')->name('shipping.edit');
+        Route::put('/envios/{rate}', [Admin\ShippingController::class, 'update'])->whereNumber('rate')->name('shipping.update');
+
         Route::get('/nosotros', [Admin\AboutController::class, 'index'])->name('about.index');
         Route::get('/nosotros/{section}', [Admin\AboutController::class, 'edit'])->name('about.edit');
         Route::put('/nosotros/{section}', [Admin\AboutController::class, 'update'])->name('about.update');
