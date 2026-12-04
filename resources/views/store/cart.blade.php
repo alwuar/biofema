@@ -11,13 +11,13 @@
     </div>
 
     @if (session('status'))
-        <div class="mx-auto max-w-7xl px-5 sm:px-8"><p class="rounded-xl bg-[#e6f4ea] px-4 py-3 text-sm text-[#1a6b37]">{{ session('status') }}</p></div>
+        <div class="mx-auto max-w-7xl px-5 sm:px-8"><p class="intro rounded-xl bg-[#e6f4ea] px-4 py-3 text-sm text-[#1a6b37]">✓ {{ session('status') }}</p></div>
     @endif
 
     @if ($lines->isEmpty())
         <div class="mx-auto max-w-7xl px-5 py-10 sm:px-8">
             <div class="card flex flex-col items-center gap-4 p-12 text-center">
-                <img src="{{ asset('images/mascota-yuca.webp') }}" alt="" class="h-48 w-auto">
+                <img src="{{ asset('images/mascota-yuca.webp') }}" alt="" class="h-48 w-auto animate-float">
                 <p class="text-lg">Tu carrito está vacío.</p>
                 <a href="{{ route('home') }}#productos" class="btn-primary">Ver productos</a>
             </div>
@@ -26,7 +26,7 @@
         <div class="mx-auto flex max-w-7xl flex-wrap items-start gap-8 px-5 pt-4 pb-10 sm:px-8">
             <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
                 {{-- Productos --}}
-                <section class="card p-6 sm:p-7">
+                <section class="card intro p-6 sm:p-7">
                     <h2 class="mb-2 font-display text-xl font-bold">Productos</h2>
                     @foreach ($lines as $line)
                         <div class="flex flex-wrap items-center gap-4 border-t border-[#eef3ec] py-4 first-of-type:border-t-0">
@@ -53,7 +53,7 @@
                 </section>
 
                 {{-- Datos del pedido --}}
-                <form id="checkout" method="POST" action="{{ route('checkout.store') }}" class="card flex flex-col gap-7 p-6 sm:p-7" novalidate>
+                <form id="checkout" method="POST" action="{{ route('checkout.store') }}" style="--d:.12s" class="card intro flex flex-col gap-7 p-6 sm:p-7" novalidate>
                     @csrf
                     @if ($errors->any() && ! $errors->has('code'))
                         <p class="rounded-xl bg-[#fbe9e6] px-4 py-3 text-sm text-bio-red-700">Revisa los campos marcados.</p>
@@ -81,11 +81,11 @@
                                 </label>
                             @endforeach
                         </div>
-                        <div data-show-when="delivery_method=planta" class="mt-3.5 rounded-xl bg-[#f3f7e4] px-4 py-3 text-sm leading-relaxed">
+                        <div data-show-when="delivery_method=planta" class="intro mt-3.5 rounded-xl bg-[#f3f7e4] px-4 py-3 text-sm leading-relaxed">
                             Planta {{ \App\Models\Setting::get('company_name', 'Grupo Biofema') }} · {{ \App\Models\Setting::get('address') }}<br>
                             {{ \App\Models\Setting::get('hours_weekdays') }} · {{ \App\Models\Setting::get('hours_saturday') }}
                         </div>
-                        <div data-show-when="delivery_method=fletera_domicilio,fletera_ocurre" class="mt-3.5">
+                        <div data-show-when="delivery_method=fletera_domicilio,fletera_ocurre" class="intro mt-3.5">
                             <div class="grid gap-4 sm:grid-cols-3">
                                 <label class="field">Ciudad destino<input class="input" name="destination_city" value="{{ old('destination_city') }}">@error('destination_city')<span class="error">{{ $message }}</span>@enderror</label>
                                 <label class="field">Código postal<input class="input" name="destination_zip" inputmode="numeric" maxlength="5" value="{{ old('destination_zip') }}">@error('destination_zip')<span class="error">{{ $message }}</span>@enderror</label>
@@ -108,7 +108,7 @@
                                 @endforeach
                             </div>
                         </div>
-                        <div data-show-when="requires_invoice=1" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div data-show-when="requires_invoice=1" class="intro mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <label class="field">RFC<input class="input uppercase" name="rfc" maxlength="13" value="{{ old('rfc') }}">@error('rfc')<span class="error">{{ $message }}</span>@enderror</label>
                             <label class="field">Razón social<input class="input" name="tax_name" value="{{ old('tax_name') }}">@error('tax_name')<span class="error">{{ $message }}</span>@enderror</label>
                             <label class="field">C.P. fiscal (SAT)<input class="input" name="tax_zip" inputmode="numeric" maxlength="5" value="{{ old('tax_zip') }}">@error('tax_zip')<span class="error">{{ $message }}</span>@enderror</label>
@@ -146,7 +146,7 @@
             </div>
 
             {{-- Resumen --}}
-            <aside class="card sticky top-24 flex min-w-0 flex-[1_1_340px] flex-col gap-4 p-6 sm:p-7">
+            <aside style="--d:.2s" class="card intro sticky top-24 flex min-w-0 flex-[1_1_340px] flex-col gap-4 p-6 sm:p-7">
                 <h2 class="font-display text-xl font-bold">Resumen</h2>
 
                 @if ($coupon)

@@ -5,8 +5,8 @@
 @endphp
 <x-layouts.store title="Pedido #{{ $order->number }} · Biofema">
     <section class="mx-auto flex max-w-5xl flex-wrap items-center gap-10 px-5 py-14 sm:px-8">
-        <img src="{{ asset('images/mascota-yuca.webp') }}" alt="Mascota de Yuca Film" class="mx-auto h-72 w-auto sm:h-80">
-        <div class="min-w-0 flex-[1_1_380px]">
+        <span class="intro-pop mx-auto"><img src="{{ asset('images/mascota-yuca.webp') }}" alt="Mascota de Yuca Film" class="h-72 w-auto animate-float sm:h-80"></span>
+        <div class="intro min-w-0 flex-[1_1_380px]" style="--d:.15s">
             <p class="eyebrow">// Pedido recibido</p>
             <h1 class="mt-2 font-display text-4xl font-extrabold text-bio-green-700">¡Gracias por tu pedido!</h1>
             <p class="mt-3 text-[17px] leading-relaxed text-muted">

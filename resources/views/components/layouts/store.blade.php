@@ -11,6 +11,7 @@
     <title>{{ $title ?? 'Biofema · Película plástica grado alimenticio' }}</title>
     <meta name="description" content="Yuca Film y Vita Film: película plástica grado alimenticio, directo de fábrica en Mérida, Yucatán.">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-paper font-sans text-ink antialiased">
@@ -30,10 +31,10 @@
                 <a href="{{ route('home') }}#nosotros" class="hover:text-bio-green">Nosotros</a>
                 <a href="#contacto" class="hover:text-bio-green">Contacto</a>
             </nav>
-            <a href="{{ route('cart.show') }}" class="btn-dark ml-auto sm:ml-0">
+            <a href="{{ route('cart.show') }}" class="btn-dark ml-auto transition-transform hover:-translate-y-0.5 sm:ml-0">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#AFC53B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6.2"/></svg>
                 Carrito
-                <span class="rounded-md bg-bio-lime px-1.5 font-mono text-[13px] text-ink">{{ $cartCount }}</span>
+                <span @class(['inline-block rounded-md bg-bio-lime px-1.5 font-mono text-[13px] text-ink', 'animate-bump' => session('status')])>{{ $cartCount }}</span>
             </a>
         </div>
     </header>
@@ -43,7 +44,7 @@
     </main>
 
     <footer id="contacto" class="grid-tech mt-20 bg-night-900 text-mist">
-        <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-10 px-5 py-14 text-[15px] leading-relaxed sm:px-8">
+        <div data-reveal-stagger class="mx-auto flex max-w-7xl flex-wrap justify-between gap-10 px-5 py-14 text-[15px] leading-relaxed sm:px-8">
             <div class="flex max-w-xs flex-col gap-3">
                 <div class="self-start rounded-xl bg-white px-3.5 py-2.5">
                     <img src="{{ asset('images/biofema.png') }}" alt="Biofema" class="block h-7 w-auto">

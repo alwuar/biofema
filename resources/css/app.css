@@ -85,3 +85,111 @@
 @utility error {
     @apply text-[13px] font-normal text-bio-red-700;
 }
+
+/* ───────── Animaciones ───────── */
+@theme {
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-float-slow: float 7.5s ease-in-out -2s infinite;
+    --animate-spin-slow: spin 60s linear infinite;
+    --animate-spin-reverse: spin-reverse 45s linear infinite;
+    --animate-glow: glow 5s ease-in-out infinite;
+    --animate-grid-pan: grid-pan 30s linear infinite;
+    --animate-blink: blink 1.4s steps(2, start) infinite;
+    --animate-bump: bump 0.5s ease-out;
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-14px) rotate(-1.5deg); }
+    }
+    @keyframes spin-reverse {
+        to { transform: rotate(-360deg); }
+    }
+    @keyframes glow {
+        0%, 100% { opacity: 0.22; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(1.12); }
+    }
+    @keyframes grid-pan {
+        to { background-position: 44px 44px; }
+    }
+    @keyframes blink {
+        to { visibility: hidden; }
+    }
+    @keyframes bump {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.35); }
+        100% { transform: scale(1); }
+    }
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes pop {
+        from { opacity: 0; transform: translateY(8px) scale(0.9); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes toast {
+        0% { opacity: 0; transform: translateY(-12px); }
+        10%, 85% { opacity: 1; transform: none; }
+        100% { opacity: 0; transform: translateY(-12px); }
+    }
+}
+
+/* Entrada del banner: cada elemento sube con un pequeño retraso (--d). */
+@utility intro {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+}
+@utility intro-pop {
+    animation: pop 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+}
+
+/* Aparición al hacer scroll (solo si hay JS; sin JS todo se ve normal). */
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0s);
+}
+.js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Tarjetas que se levantan al pasar el mouse. */
+@utility lift {
+    transition:
+        transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+        box-shadow 0.3s,
+        border-color 0.3s;
+    &:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px -18px rgb(18 102 63 / 0.35);
+        border-color: var(--color-bio-green);
+    }
+}
+
+/* El rollo de película se desenrolla un poco al pasar el mouse. */
+.roll-art {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:hover .roll-art {
+    transform: translateX(6px) scaleX(1.06);
+}
+
+/* Aviso flotante (p. ej. "Agregaste ... al carrito"). */
+@utility toast {
+    animation: toast 3.6s ease-in-out both;
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .js [data-reveal] { opacity: 1; transform: none; }
+}
