@@ -171,6 +171,7 @@
             <div>
                 <h2 class="font-display text-3xl leading-tight font-extrabold sm:text-4xl">{{ \App\Models\Setting::get('about_title', 'Grupo Biofema') }}</h2>
                 <p class="mt-5 text-lg leading-relaxed whitespace-pre-line text-[#d5e8db]">{{ \App\Models\Setting::get('about_text') }}</p>
+                <a href="{{ route('about') }}" class="btn mt-7 rounded-full bg-bio-lime px-6 text-bio-green-700 hover:bg-white">Conoce nuestra historia</a>
             </div>
             <ul class="grid content-center gap-6 sm:grid-cols-2">
                 @foreach ([

@@ -28,8 +28,6 @@ class Setting extends Model
         'address' => 'Dirección de la planta',
         'hours_weekdays' => 'Horario lunes a viernes',
         'hours_saturday' => 'Horario sábado',
-        'about_title' => 'Título de Nosotros',
-        'about_text' => 'Texto de Nosotros',
         'yuca_text' => 'Descripción de Yuca Film',
         'vita_text' => 'Descripción de Vita Film',
         'bank_details' => 'Datos para transferencia',
@@ -43,9 +41,20 @@ class Setting extends Model
         return $all[$key] ?? $default;
     }
 
+    /** Lee un ajuste guardado como lista JSON (valores, cifras, historia…). */
+    public static function list(string $key): array
+    {
+        $decoded = json_decode((string) static::get($key), true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
     public static function put(array $values): void
     {
         foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $value = json_encode(array_values($value), JSON_UNESCAPED_UNICODE);
+            }
             static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         }
         Cache::forget('settings');

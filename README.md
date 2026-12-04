@@ -20,7 +20,8 @@ Tienda en línea de **Grupo Biofema** (Yuca Film y Vita Film) hecha en Laravel 1
   - Al capturar el costo del flete, el pedido pasa de «Cotizar flete» a «Nuevo» y el total se recalcula.
   - Al cancelar, el stock regresa al inventario.
   - Botón para escribirle al cliente por WhatsApp.
-- Productos e inventario, banners (con fechas de publicación), cupones y textos de la empresa (teléfono, correos, horarios, Nosotros, descripción de cada marca, datos para transferencia).
+- Productos e inventario, banners (con fechas de publicación), cupones y datos de la empresa (teléfono, correos, horarios, descripción de cada marca, datos para transferencia).
+- **Página Nosotros** (`/nosotros`) editable desde *Panel → Página Nosotros*: portada, historia, cifras, misión y visión, valores, línea del tiempo, planta e invitación final, con fotos opcionales. Trae textos **de ejemplo inventados** que la empresa debe reemplazar.
 
 ## Instalación
 
@@ -45,7 +46,8 @@ Para que lleguen los correos, configura `MAIL_*` en `.env` y escribe el «Correo
 ## Pendiente antes de publicar
 
 - **Productos reales.** Los 6 productos del seeder (medidas, precios y stock) son de ejemplo. Edítalos en *Panel → Productos*.
-- **Datos de contacto y textos.** Teléfono, WhatsApp, correos, Nosotros, la descripción de cada marca y los datos bancarios se capturan en *Panel → Empresa y textos*.
+- **Datos de contacto.** Teléfono, WhatsApp, correos, la descripción de cada marca y los datos bancarios se capturan en *Panel → Empresa y contacto*.
+- **Página Nosotros.** La historia, cifras, fechas y valores del seeder son inventados; se cambian en *Panel → Página Nosotros*.
 - **Pasarela de pago.** El pedido se guarda con pago «Pendiente» y el admin lo marca como pagado. Para cobrar en línea con tarjeta u OXXO falta conectar una pasarela (Stripe, Mercado Pago, Openpay o Conekta).
 
 ## Pruebas

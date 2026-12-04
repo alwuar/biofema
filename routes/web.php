@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 // Tienda
 Route::get('/', [StoreController::class, 'home'])->name('home');
+Route::get('/nosotros', [AboutController::class, 'show'])->name('about');
 
 Route::get('/carrito', [CartController::class, 'show'])->name('cart.show');
 Route::post('/carrito/agregar/{product}', [CartController::class, 'add'])->name('cart.add');
@@ -40,6 +42,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('banners', Admin\BannerController::class)->except('show')->names('banners');
         Route::resource('cupones', Admin\CouponController::class)
             ->except('show')->parameters(['cupones' => 'coupon'])->names('coupons');
+
+        Route::get('/nosotros', [Admin\AboutController::class, 'edit'])->name('about.edit');
+        Route::put('/nosotros', [Admin\AboutController::class, 'update'])->name('about.update');
 
         Route::get('/ajustes', [Admin\SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/ajustes', [Admin\SettingController::class, 'update'])->name('settings.update');

@@ -6,7 +6,8 @@
         ['admin.products.index', 'Productos e inventario', 'admin.products.*'],
         ['admin.banners.index', 'Banners', 'admin.banners.*'],
         ['admin.coupons.index', 'Cupones', 'admin.coupons.*'],
-        ['admin.settings.edit', 'Empresa y textos', 'admin.settings.*'],
+        ['admin.about.edit', 'Página Nosotros', 'admin.about.*'],
+        ['admin.settings.edit', 'Empresa y contacto', 'admin.settings.*'],
     ];
     $freightPending = \App\Models\Order::query()->where('status', \App\Enums\OrderStatus::CotizarFlete)->count();
 @endphp

@@ -1,6 +1,6 @@
 @php($long = ['about_text', 'yuca_text', 'vita_text', 'bank_details'])
-<x-layouts.admin title="Empresa y textos">
-    <h1 class="mb-1 font-display text-3xl font-bold">Empresa y textos</h1>
+<x-layouts.admin title="Empresa y contacto">
+    <h1 class="mb-1 font-display text-3xl font-bold">Empresa y contacto</h1>
     <p class="mb-6 text-sm text-muted-2">Lo que escribas aquí aparece en la tienda, los correos y la página de confirmación.</p>
     <form method="POST" action="{{ route('admin.settings.update') }}" class="card grid max-w-4xl gap-5 p-6 sm:grid-cols-2">
         @csrf @method('PUT')

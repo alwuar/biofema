@@ -28,7 +28,7 @@
                 <a href="{{ route('home') }}#productos" class="hover:text-bio-green">Productos</a>
                 <a href="{{ route('home') }}#promociones" class="hover:text-bio-green">Promociones</a>
                 <a href="{{ route('home') }}#marcas" class="hover:text-bio-green">Marcas</a>
-                <a href="{{ route('home') }}#nosotros" class="hover:text-bio-green">Nosotros</a>
+                <a href="{{ route('about') }}" @class(['hover:text-bio-green', 'text-bio-green font-semibold' => request()->routeIs('about')])>Nosotros</a>
                 <a href="#contacto" class="hover:text-bio-green">Contacto</a>
             </nav>
             <a href="{{ route('cart.show') }}" class="btn ml-auto rounded-full bg-bio-green-700 text-white hover:bg-ink sm:ml-0">

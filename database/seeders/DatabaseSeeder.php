@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\AboutPage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -79,15 +80,19 @@ class DatabaseSeeder extends Seeder
             'address' => 'Santa Cruz Palomeque, 97315 Mérida, Yucatán',
             'hours_weekdays' => 'Lunes a viernes 8:00 a.m. – 4:30 p.m.',
             'hours_saturday' => 'Sábado 8:00 a.m. – 1:00 p.m.',
-            'about_title' => 'Grupo Biofema, fabricantes yucatecos',
-            'about_text' => 'Escribe aquí la historia de la empresa: años de experiencia, la planta y a qué negocios atienden.',
             'yuca_text' => 'Escribe aquí para qué se usa Yuca Film y a quién va dirigida.',
             'vita_text' => 'Escribe aquí para qué se usa Vita Film y a quién va dirigida.',
             'bank_details' => '',
             'topbar_text' => 'Envíos a todo México · Recoge en planta Mérida · Cupón BIENVENIDO10',
         ];
+        // Textos de la página Nosotros: son de EJEMPLO, la empresa los cambia en Panel → Nosotros.
+        $defaults += AboutPage::defaults();
+
         foreach ($defaults as $key => $value) {
-            Setting::query()->firstOrCreate(['key' => $key], ['value' => $value]);
+            Setting::query()->firstOrCreate(
+                ['key' => $key],
+                ['value' => is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value],
+            );
         }
     }
 }

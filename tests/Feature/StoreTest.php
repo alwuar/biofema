@@ -180,4 +180,40 @@ class StoreTest extends TestCase
         ])->assertRedirect();
         $this->get('/')->assertSee('999 123 4567');
     }
+
+    public function test_about_page_shows_editable_content(): void
+    {
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Misión')
+            ->assertSee('Lo que nos mueve')
+            ->assertSee('2009');
+    }
+
+    public function test_admin_edits_about_page_and_empty_rows_are_ignored(): void
+    {
+        $admin = User::where('is_admin', true)->first();
+
+        $this->actingAs($admin)->get(route('admin.about.edit'))->assertOk();
+
+        $this->actingAs($admin)->put(route('admin.about.update'), [
+            'about_title' => 'Somos Biofema',
+            'about_mission' => 'Nueva misión de prueba',
+            'about_stats' => [
+                ['value' => '30', 'label' => 'años'],
+                ['value' => '', 'label' => ''],
+            ],
+            'about_values' => [['title' => 'Honestidad', 'text' => 'Siempre']],
+            'about_milestones' => [['year' => '1999', 'title' => 'Inicio', 'text' => '']],
+        ])->assertRedirect(route('admin.about.edit'));
+
+        $this->assertCount(1, \App\Models\Setting::list('about_stats'));
+
+        $this->get(route('about'))
+            ->assertSee('Somos Biofema')
+            ->assertSee('Nueva misión de prueba')
+            ->assertSee('Honestidad')
+            ->assertSee('1999')
+            ->assertDontSee('Calidad sin pretextos');
+    }
 }
